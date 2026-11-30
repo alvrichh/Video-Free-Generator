@@ -8,8 +8,8 @@ El generador puede editar metraje y gráficos en CPU. ComfyUI es una segunda fue
 2. Comprueba la tarjeta gráfica y descarga los modelos con un solo comando desde el entorno del generador:
 
    ```console
-   vfg setup-comfy --comfy-dir C:uta\ComfyUI --check
-   vfg setup-comfy --comfy-dir C:uta\ComfyUI
+   vfg setup-comfy --comfy-dir D:\AI\ComfyUI --check
+   vfg setup-comfy --comfy-dir D:\AI\ComfyUI
    ```
 
    El primero sólo informa de la GPU NVIDIA y su memoria, y de qué archivos faltan. El segundo descarga unos 18 GB en las carpetas correctas, comprueba el tamaño y la huella SHA-256 de cada archivo y, si la conexión se corta, continúa donde se quedó al repetirlo. Los modelos no se guardan en el repositorio: GitHub no admite archivos tan grandes. Wan 2.2 5B necesita una GPU NVIDIA con unos 8 GB de VRAM o más; en CPU un plano de cinco segundos puede tardar días.

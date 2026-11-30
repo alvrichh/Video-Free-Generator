@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!pyproject.toml
+!README.md
+!LICENSE
+!video_free_generator/
+!video_free_generator/*.py
+!video_free_generator/*.svg
+!video_free_generator/*.html
+!video_free_generator/sample.jpg
+!video_free_generator/sample-credit.txt
+!video_free_generator/roles/
+!video_free_generator/roles/*.md

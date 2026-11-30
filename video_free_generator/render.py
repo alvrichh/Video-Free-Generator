@@ -205,6 +205,26 @@ def _animated_still(scene, idx, source, work, size, fps, frames, overlay, target
         raise RuntimeError(f"Expected {frames} animation frames, received {written}.")
 
 
+def _hosted_footage_info(source, decode_opts, pixel_cap):
+    # Decode just one bounded frame. No frame pixels or untrusted logs leave this subprocess.
+    command = [imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-nostdin", *decode_opts,
+               "-i", str(source), "-map", "0:v:0", "-frames:v", "1", "-an", "-sn", "-f", "null", "-"]
+    try:
+        probe = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=25)
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError("The clip could not be inspected within the hosted frame limit.") from exc
+    header = probe.stderr.decode(errors="replace").split("Stream mapping:", 1)[0]
+    dim = re.search(r"^\s*Stream #0:[^\n]*?Video:[^\n]*?\b([1-9]\d{0,5})x([1-9]\d{0,5})\b", header, re.M)
+    if probe.returncode or not dim:
+        raise RuntimeError("The clip could not be decoded within the hosted frame limit.")
+    width, height = map(int, dim.groups())
+    if width*height > pixel_cap or max(width,height) > 5*min(width,height):
+        raise RuntimeError("The clip exceeds the hosted frame or aspect-ratio limit.")
+    stamp = re.search(r"^\s*Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", header, re.M)
+    duration = int(stamp[1])*3600 + int(stamp[2])*60 + float(stamp[3]) if stamp else 0
+    return {"size": (width,height), "duration":duration}
+
+
 def _picture(scene, idx, work, size, fps, frames, logo, brand):
     w,h = size
     overlay = work/f"overlay{idx}.png"
@@ -219,11 +239,20 @@ def _picture(scene, idx, work, size, fps, frames, logo, brand):
         _animated_still(scene, idx, source, work, size, fps, frames, overlay, cut, fade_frames)
         return 0, 0, "Reframed with a camera move and titles."
 
-    info = imageio_ffmpeg.read_frames(str(source),input_params=["-protocol_whitelist","file,pipe"])
-    try:
-        metadata = next(info)
-    finally:
-        info.close()
+    decode_opts = ["-protocol_whitelist", "file,pipe"]
+    cap = os.environ.get("VFG_MAX_INPUT_PIXELS")
+    if cap is not None:
+        cap = int(cap)
+        if cap <= 0:
+            raise ValueError("VFG_MAX_INPUT_PIXELS must be positive.")
+        decode_opts += ["-threads", "1", "-max_alloc", str(64 * 1024**2), "-max_pixels", str(cap)]
+        metadata = _hosted_footage_info(source, decode_opts, cap)
+    else:
+        info = imageio_ffmpeg.read_frames(str(source), input_params=decode_opts)
+        try:
+            metadata = next(info)
+        finally:
+            info.close()
     if not metadata.get("size"):
         raise ValueError(f"No video stream in scene {idx+1}: {source.name}")
     duration = metadata.get("duration") or 0
@@ -234,7 +263,7 @@ def _picture(scene, idx, work, size, fps, frames, logo, brand):
         # Reserve a readable graphic beat even when a clip narrowly misses its target.
         limit = min(limit, frames - min(frames//2, max(1, round(.4*fps))))
     start = min(1.0, max(0,(duration-target)/3))
-    inputs = ["-protocol_whitelist", "file,pipe", "-ss", f"{start:.6f}", "-i", source]
+    inputs = [*decode_opts, "-ss", f"{start:.6f}", "-i", source]
     center = HORIZONTAL[scene.get("framing", "center")]
     filters = (f"setpts=(PTS-STARTPTS)*{stretch:.9f},fps={fps}:round=up:eof_action=pass,"
                f"scale={w}:{h}:force_original_aspect_ratio=increase,"

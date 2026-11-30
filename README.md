@@ -8,6 +8,10 @@ Escribe un prompt y genera un vídeo en tu ordenador. La herramienta prepara el 
 
 [Ver el ejemplo de 9 segundos](examples/field-notes.mp4) · [Guion que produjo el ejemplo](examples/field-notes.json) · [Crédito del metraje y del fotograma](video_free_generator/sample-credit.txt)
 
+## Crear un vídeo desde ChatGPT
+
+Puedes pedir un vídeo de hasta 30 segundos y recibir el enlace al MP4 en el chat. La configuración inicial se hace en el navegador. El plugin usa tu servicio gratuito de Render para el montaje. [Desplegar en Render](https://render.com/deploy?repo=https://github.com/alvrichh/Video-Free-Generator) · [Conectar con ChatGPT paso a paso](docs/CHATGPT.md)
+
 ## El equipo creativo
 
 Cada vídeo pasa por seis roles. El **guionista** escribe las escenas y la locución. El **director** elige el encuadre. **Iluminación** decide el tratamiento del color. El **editor** propone los cortes y fundidos. El **músico** elige el ritmo y el arreglo. El **coordinador** compara propuestas, respeta las decisiones que has fijado y entrega las instrucciones al montaje.

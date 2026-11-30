@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: video-free-generator
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    envVars:
+      - key: VFG_MCP_KEY
+        generateValue: true

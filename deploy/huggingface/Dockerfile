@@ -1,7 +1,7 @@
 # Hugging Face Space for the private phone page. Pin VFG_REF to a tested commit of the repository.
 FROM python:3.12-slim-bookworm
 
-ARG VFG_REF=main
+ARG VFG_REF=723921d
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     OPENBLAS_NUM_THREADS=1 \

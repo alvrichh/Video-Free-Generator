@@ -5,7 +5,16 @@ El generador puede editar metraje y gráficos en CPU. ComfyUI es una segunda fue
 ## Preparar el equipo
 
 1. Instala ComfyUI en un entorno separado siguiendo las instrucciones para tu sistema y tu GPU. En una instalación manual, instala la versión de PyTorch indicada para tu hardware y las dependencias de ComfyUI. [Instalación oficial](https://docs.comfy.org/installation/manual_install)
-2. Descarga los tres archivos de la tabla y respeta sus nombres. El ejemplo utiliza el modelo Wan 2.2 TI2V de 5B parámetros. El modelo original y el reempaquetado de Comfy-Org se distribuyen bajo Apache 2.0. Reserva espacio para varios gigabytes por archivo. El tiempo y la memoria de generación dependen del dispositivo y de las dimensiones del plano. [Modelo original y condiciones](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) · [Reempaquetado para ComfyUI](https://huggingface.co/Comfy-Org/Wan-2.2)
+2. Comprueba la tarjeta gráfica y descarga los modelos con un solo comando desde el entorno del generador:
+
+   ```console
+   vfg setup-comfy --comfy-dir C:uta\ComfyUI --check
+   vfg setup-comfy --comfy-dir C:uta\ComfyUI
+   ```
+
+   El primero sólo informa de la GPU NVIDIA y su memoria, y de qué archivos faltan. El segundo descarga unos 18 GB en las carpetas correctas, comprueba el tamaño y la huella SHA-256 de cada archivo y, si la conexión se corta, continúa donde se quedó al repetirlo. Los modelos no se guardan en el repositorio: GitHub no admite archivos tan grandes. Wan 2.2 5B necesita una GPU NVIDIA con unos 8 GB de VRAM o más; en CPU un plano de cinco segundos puede tardar días.
+
+   Si prefieres descargarlos a mano, usa los tres archivos de la tabla y respeta sus nombres. El ejemplo utiliza el modelo Wan 2.2 TI2V de 5B parámetros. El modelo original y el reempaquetado de Comfy-Org se distribuyen bajo Apache 2.0. Reserva espacio para varios gigabytes por archivo. El tiempo y la memoria de generación dependen del dispositivo y de las dimensiones del plano. [Modelo original y condiciones](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) · [Reempaquetado para ComfyUI](https://huggingface.co/Comfy-Org/Wan-2.2)
 3. Desde el entorno y la carpeta de ComfyUI arranca el servidor local con `python main.py --listen 127.0.0.1 --port 8188 --offline --disable-all-custom-nodes`. Las descargas de modelos se hacen antes de arrancarlo en modo offline. Abre `http://127.0.0.1:8188/system_stats` para comprobar que responde.
 
 | Archivo | Carpeta dentro de ComfyUI | Origen |

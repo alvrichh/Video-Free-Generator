@@ -31,6 +31,9 @@ def main(argv=None):
     studio.add_argument('--output-root', type=Path, default=Path('videos'))
     setup = commands.add_parser('setup-voice', help='Download and verify the optional Kokoro voice models')
     commands.add_parser('setup-planner', help='Download the optional local Qwen3 4B model using Ollama')
+    comfy = commands.add_parser('setup-comfy', help='Check the GPU and download the Wan 2.2 5B files into ComfyUI')
+    comfy.add_argument('--comfy-dir', type=Path, required=True, help='Your ComfyUI folder, the one with main.py')
+    comfy.add_argument('--check', action='store_true', help='Only report the GPU and which files are in place')
     setup.add_argument('--directory', type=Path, default=Path(os.environ.get('VFG_KOKORO_DIR') or default_cache()/'kokoro'))
     plan = commands.add_parser('plan', help='Create an editable JSON storyboard')
     plan.add_argument('prompt')
@@ -64,6 +67,15 @@ def main(argv=None):
             serve(getattr(args,'port',7860),getattr(args,'output_root',Path('videos')))
         elif args.command == 'setup-planner':
             print(install_planner())
+        elif args.command == 'setup-comfy':
+            from .comfy_setup import gpus, report, setup_comfy
+            for line in report(args.comfy_dir):
+                print(line)
+            if not args.check:
+                if not gpus():
+                    print('Downloading anyway: copy the files to a machine with an NVIDIA GPU, or run this there.')
+                for path in setup_comfy(args.comfy_dir, emit=lambda m: print(m, file=sys.stderr, flush=True)):
+                    print(f'ready  {path}')
         elif args.command == 'setup-voice':
             from .voice_setup import setup_voice
             print(setup_voice(args.directory))

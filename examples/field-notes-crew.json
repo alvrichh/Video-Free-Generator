@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "mode": "rules",
+  "effective_mode": "rules",
+  "model": null,
+  "roles": {
+    "writer": {
+      "mode": "rules",
+      "script": [
+        {
+          "scene": 1,
+          "title": "Red fox",
+          "narration": "red fox.",
+          "duration": 4.5
+        },
+        {
+          "scene": 2,
+          "title": "Stay curious.",
+          "narration": "Stay curious.",
+          "duration": 4.5
+        }
+      ]
+    },
+    "director": {
+      "mode": "rules",
+      "rationale": "Crop anchors: center. Place the subject as requested and centre the closing card.",
+      "decisions": [
+        {
+          "scene": 1,
+          "framing": "center",
+          "treatment": "documentary"
+        },
+        {
+          "scene": 2,
+          "framing": "center",
+          "treatment": "documentary"
+        }
+      ]
+    },
+    "lighting": {
+      "mode": "rules",
+      "rationale": "Grades: neutral. Use scene lighting cues first, then the overall brief.",
+      "decisions": [
+        {
+          "scene": 1,
+          "look": "neutral"
+        },
+        {
+          "scene": 2,
+          "look": "neutral"
+        }
+      ]
+    },
+    "editor": {
+      "mode": "rules",
+      "rationale": "Entrances: straight, fade. Preserve continuity through action; allow soft scenes or closing cards to fade.",
+      "decisions": [
+        {
+          "scene": 1,
+          "cut": "straight"
+        },
+        {
+          "scene": 2,
+          "cut": "fade"
+        }
+      ]
+    },
+    "musician": {
+      "mode": "rules",
+      "rationale": "Arrangement: calm. Follow the pacing and any request for silence.",
+      "decisions": [
+        {
+          "scene": 1,
+          "score": "calm"
+        },
+        {
+          "scene": 2,
+          "score": "calm"
+        }
+      ]
+    },
+    "coordinator": {
+      "mode": "rules",
+      "rationale": "Use each specialist's proposal and preserve the brief's fixed constraints.",
+      "decisions": [
+        {
+          "scene": 1,
+          "framing": "center",
+          "look": "neutral",
+          "cut": "straight",
+          "score": "calm"
+        },
+        {
+          "scene": 2,
+          "framing": "center",
+          "look": "neutral",
+          "cut": "fade",
+          "score": "calm"
+        }
+      ]
+    }
+  },
+  "decisions": [
+    {
+      "scene": 1,
+      "framing": "center",
+      "look": "neutral",
+      "cut": "straight",
+      "score": "calm"
+    },
+    {
+      "scene": 2,
+      "framing": "center",
+      "look": "neutral",
+      "cut": "fade",
+      "score": "calm"
+    }
+  ],
+  "resolutions": [
+    {
+      "scene": 2,
+      "field": "cut",
+      "proposed": [
+        "fade",
+        "straight"
+      ],
+      "chosen": "fade",
+      "reason": "Use each specialist's proposal and preserve the brief's fixed constraints.",
+      "source": "coordinator"
+    }
+  ]
+}

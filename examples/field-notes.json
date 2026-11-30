@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "scenes": [
+    {
+      "title": "Red fox",
+      "narration": "red fox.",
+      "query": "red fox",
+      "lang": "en",
+      "duration": 4.5,
+      "framing": "center",
+      "look": "neutral",
+      "cut": "straight",
+      "score": "calm"
+    },
+    {
+      "title": "Stay curious.",
+      "narration": "Stay curious.",
+      "query": "",
+      "lang": "en",
+      "kind": "endcard",
+      "duration": 4.5,
+      "framing": "center",
+      "look": "neutral",
+      "cut": "fade",
+      "score": "calm"
+    }
+  ],
+  "script_source": "rules"
+}

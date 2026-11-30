@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Video Free Generator · Estudio</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<style>
+:root{color-scheme:light;--ink:#17201d;--paper:#f6f5f0;--line:#c9cec7;--green:#204d39;--acid:#d4fc86}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,"Segoe UI",sans-serif}main,header{width:min(1200px,92vw);margin:auto}header{display:flex;align-items:center;justify-content:space-between;padding:27px 0;border-bottom:1px solid var(--ink);font-weight:750;letter-spacing:-.02em}header .brand{display:flex;gap:12px;align-items:center}a{color:inherit;text-underline-offset:4px}header a,.caption{font-size:.83rem}h1{font-size:clamp(2.4rem,5.8vw,5.5rem);line-height:1;letter-spacing:-.065em;font-weight:650;margin:42px 0 32px}.editor{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(26px,4vw,70px)}label,legend{font-size:.95rem;font-weight:620}label{display:block}textarea,select{width:100%;margin-top:8px;font:inherit;color:var(--ink);background:#fff;border:1px solid #989f99;border-radius:6px;padding:12px}textarea{resize:vertical;min-height:145px;line-height:1.55}.options{display:grid;grid-template-columns:1fr 1.35fr;gap:13px;margin:18px 0}label.check{font-weight:450;display:flex;align-items:center;gap:9px}input{accent-color:var(--green)}button{margin:22px 0 8px;padding:14px 26px;background:var(--green);border:none;border-radius:6px;color:white;font:650 1rem Inter,"Segoe UI",sans-serif;cursor:pointer}button:disabled{opacity:.6;cursor:progress}button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #518e42;outline-offset:3px}.preview{min-width:0;margin:0}.screen{position:relative;display:grid;place-items:center;aspect-ratio:16/9;background:#12261d;border-radius:6px;overflow:hidden}.screen img,.screen video{display:block;max-height:100%;width:100%;height:100%;object-fit:contain;position:absolute}.screen [hidden],[hidden]{display:none}.below{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0;gap:12px}.caption{font-weight:550}.links{display:flex;gap:18px;flex-wrap:wrap;font-size:.95rem;color:var(--green);font-weight:620}.progress{font-size:.9rem;line-height:1.5;color:var(--green);overflow-wrap:anywhere;min-height:1.5em;margin-bottom:30px}@media(max-width:750px){.editor{grid-template-columns:1fr}h1{margin-top:27px}header{padding:18px 0}.options{grid-template-columns:1fr 1fr}.preview{margin-bottom:30px}}
+header .brand img { display:block; width:44px; height:44px; }
+.crew { margin:24px 0 42px; border-block:1px solid var(--line); }
+.crew summary { padding:16px 0; font-size:1.05rem; font-weight:650; cursor:pointer; }
+.crew summary:focus-visible { outline:3px solid #518e42; outline-offset:3px; }
+.crew h2 { font-size:1rem; margin:14px 0 10px; }
+.crew dl { margin:0; }
+.crew dt { font-weight:650; }
+.crew dd { margin:4px 0 0; overflow-wrap:anywhere; }
+.crew-roles { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:14px 24px; }
+.crew-roles > div { padding:8px 0; }
+.crew-mode { display:block; margin-top:4px; color:#4b6457; font-size:.84rem; }
+.crew-scenes { list-style:none; margin:0 0 20px; padding:0; }
+.crew-scenes li { display:grid; grid-template-columns:minmax(135px,1fr) 2fr; gap:12px; border-top:1px solid var(--line); padding:14px 0; }
+.crew-scenes h3 { font-size:.95rem; margin:0; overflow-wrap:anywhere; }
+.crew-scenes dl { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.crew-scenes dt { font-size:.78rem; color:#4b6457; }
+@media (max-width:680px) {
+  .crew-scenes li { grid-template-columns:1fr; }
+  .crew-scenes dl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:440px) {
+  .options { grid-template-columns:1fr; gap:12px; }
+  header .brand img { width:36px; height:36px; }
+}
+</style></head>
+<body><header><span class="brand"><img src="/logo.svg" width="44" height="44" alt="">Video Free Generator</span><a href="https://github.com/alvrichh/Video-Free-Generator">GitHub ↗</a></header>
+<main><h1>Estudio de vídeo</h1><div class="editor"><form id="form"><label for="prompt">Describe tu vídeo</label><textarea id="prompt" required maxlength="6000" placeholder="Un vídeo de 15 segundos: una bicicleta en la ciudad, una subida de montaña y la llegada al mirador. Termina con «Sigue pedaleando»."></textarea>
+<div class="options"><label>Formato<select id="format"><option value="landscape">Horizontal · 16:9</option><option value="portrait">Vertical · 9:16</option><option value="square">Cuadrado · 1:1</option><option value="full-hd">Full HD · 16:9</option></select></label><label>Imagen<select id="source"><option value="auto">Metraje libre y gráficos</option><option value="graphics">Solo gráficos · sin conexión</option></select></label></div>
+<label class="check"><input type="checkbox" id="music" checked> Incluir música instrumental</label><button id="generate" type="submit">Generar vídeo →</button><div class="progress" role="status" id="progress"></div></form>
+<figure class="preview"><div class="screen"><img src="/sample.jpg" id="poster" alt="Fotograma de ejemplo de un zorro rojo"><video controls playsinline hidden id="player"></video></div><figcaption class="below"><span class="caption" id="caption">Fotograma de ejemplo</span><a class="caption" id="credit" href="/sample-credit.txt">Créditos</a></figcaption><div id="downloads" class="links" hidden></div></figure></div>
+<details class="crew" id="crew" hidden>
+  <summary>Decisiones del equipo</summary>
+  <div id="crew-content"></div>
+</details></main>
+<script>
+const el=id=>document.getElementById(id);
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function getJSON(url,options){const response=await fetch(url,options);if(!response.ok){let msg='Error '+response.status;try{msg=(await response.json()).error||msg}catch{}throw new Error(msg)}return response.json()}
+const roleNames = {writer:'Guion',director:'Dirección',lighting:'Iluminación',editor:'Montaje',musician:'Música',coordinator:'Coordinación'};
+const roleModes = {rules:'Reglas locales',ollama:'Modelo local', 'rules-fallback':'Reglas locales de respaldo','approved-storyboard':'Guion aprobado'};
+const fields = {framing:'Encuadre',look:'Color',cut:'Transición',score:'Banda sonora'};
+const values = {
+  center:'Centrado', left:'A la izquierda', right:'A la derecha',
+  neutral:'Neutro', warm:'Cálido', cool:'Frío', 'high-contrast':'Alto contraste',
+  straight:'Corte directo', fade:'Fundido', calm:'Tranquila', upbeat:'Animada', cinematic:'Cinematográfica', none:'Sin música',
+  documentary:'Documental', energetic:'Enérgico', atmospheric:'Atmosférico'
+};
+const make = (tag, text) => {
+  const node=document.createElement(tag);
+  if(text!==undefined) node.textContent=text;
+  return node;
+};
+function entry(list, label, value) {
+  const group=make('div'), detail=make('dd',value);
+  group.append(make('dt',label),detail);
+  list.append(group);
+  return detail;
+}
+function roleSummary(key, proposal, report) {
+  if(key==='writer') return proposal.script.map(s=>s.title).join(' · ');
+  if(key==='coordinator') {
+    const count=report.decisions.length, changes=(report.resolutions||[]).length;
+    return count+' '+(count===1?'escena coordinada':'escenas coordinadas')+' · '+changes+' '+(changes===1?'ajuste registrado':'ajustes registrados');
+  }
+  const keys={director:['framing','treatment'],lighting:['look'],editor:['cut'],musician:['score']}[key];
+  return keys.map(field=>{
+    const unique=[...new Set(proposal.decisions.map(s=>s[field]).filter(Boolean))];
+    return unique.length ? (fields[field]||'Estilo')+' · '+unique.map(v=>values[v]||v).join(', ') : '';
+  }).filter(Boolean).join(' / ');
+}
+function crewView(report) {
+  const view=document.createDocumentFragment(), roles=make('dl'), scenes=make('ol');
+  roles.className='crew-roles'; scenes.className='crew-scenes';
+  for(const [key,name] of Object.entries(roleNames)) {
+    const proposal=report.roles[key];
+    if(!proposal) throw new Error('Rol ausente');
+    const detail=entry(roles,name,roleSummary(key,proposal,report));
+    if(proposal.mode==='ollama' && proposal.rationale) detail.append(make('p',proposal.rationale));
+    if(proposal.mode) {
+      const mode=make('span',roleModes[proposal.mode]||proposal.mode);
+      mode.className='crew-mode'; detail.append(mode);
+    }
+  }
+  const titles=new Map(report.roles.writer.script.map(shot=>[shot.scene,shot.title]));
+  for(const decision of report.decisions) {
+    const row=make('li'), data=make('dl'), title=titles.get(decision.scene);
+    row.append(make('h3','Escena '+decision.scene+(title?' · '+title:'')),data);
+    for(const [field,label] of Object.entries(fields)) {
+      if(decision[field]) entry(data,label,values[decision[field]]||decision[field]);
+    }
+    scenes.append(row);
+  }
+  view.append(make('h2','Propuestas por rol'),roles,make('h2','Decisiones por escena'),scenes);
+  return view;
+}
+async function showCrew(url) {
+  const panel=el('crew'),body=el('crew-content');
+  panel.dataset.report=url;
+  try {
+    const report=await getJSON(url);
+    if(panel.dataset.report!==url) return;
+    body.replaceChildren(crewView(report));
+  } catch {
+    if(panel.dataset.report!==url) return;
+    body.replaceChildren(make('p','No se ha podido mostrar el informe. Puedes descargarlo en «Equipo creativo».'));
+  }
+  panel.hidden=false;
+}
+el('form').addEventListener('submit',async e=>{e.preventDefault();el('generate').disabled=true;el('progress').textContent='Preparando el vídeo…';
+el('crew').hidden=true;el('crew').open=false;delete el('crew').dataset.report;
+try{const job=await getJSON('/jobs',{method:'POST',headers:{'Content-Type':'application/json','X-VFG-Token':'__VFG_TOKEN__'},body:JSON.stringify({prompt:el('prompt').value,format:el('format').value,source:el('source').value,music:el('music').checked})});
+const base='/jobs/'+job.id;
+for(;;){await pause(800);const status=await getJSON(base);el('progress').textContent=status.message;if(status.state==='error')break;if(status.state!=='done')continue;
+el('poster').hidden=true;const vid=el('player');vid.hidden=false;vid.poster=base+'/poster.jpg';vid.src=base+'/web.mp4';vid.replaceChildren();let sub=document.createElement('track');sub.kind='captions';sub.label='Subtítulos';sub.src=base+'/captions.vtt';vid.append(sub);
+el('caption').textContent='Tu vídeo';el('credit').href=base+'/sources.json';const box=el('downloads');box.replaceChildren();for(const [name,path] of [['Descargar máster','video.mp4'],['Versión web','web.mp4'],['Guion editable','storyboard.json'],['Subtítulos','captions.vtt'],['Equipo creativo','crew.json']]){let a=document.createElement('a');a.textContent=name;a.href=base+'/'+path;a.download=path;box.append(a)}box.hidden=false;showCrew(base+'/crew.json');break}
+}catch(err){el('progress').textContent=err.message}finally{el('generate').disabled=false}});
+</script></body></html>

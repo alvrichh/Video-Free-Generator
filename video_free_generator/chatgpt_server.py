@@ -144,8 +144,8 @@ class _MCPPath:
         await self.inner(scope, receive, send)
 
 
-def make_app(jobs, public_url, access_key=None, *, public=False):
-    """Build the ASGI service. Public submission requires explicit opt-in."""
+def make_app(jobs, public_url, access_key=None, *, public=False, web_password=None):
+    """Build the ASGI service. Public submission requires explicit opt-in; the web page needs its own password."""
     origin = public_origin(public_url)
     if not access_key and not public:
         raise ValueError("Set VFG_MCP_KEY, or explicitly enable VFG_PUBLIC_MCP=1 for public access.")
@@ -193,7 +193,7 @@ def make_app(jobs, public_url, access_key=None, *, public=False):
         music: bool = True,
         request_id: Annotated[str, Field(max_length=36)] | None = None,
     ) -> dict[str, Any]:
-        """Queue one short film. Auto may send scene search terms to Wikimedia Commons; graphics stays offline.
+        """Queue one short film. Auto may send scene search terms to Pexels (when configured) and Wikimedia Commons; graphics stays offline.
         Return the job ID immediately. To retry the same submission, reuse its randomly generated UUIDv4 request_id.
         Use video_status for progress and the finished downloadable MP4. Never submit twice just to poll."""
         try:
@@ -244,9 +244,15 @@ def make_app(jobs, public_url, access_key=None, *, public=False):
         finally:
             jobs.close()
 
+    routes = [Route("/connect", homepage), Route("/healthz", health), Route("/files/{job_id}/{name}", artifact)]
+    if web_password:
+        from .web_app import web_routes
+        # The private page owns "/" and a fixed list of paths, all ahead of the MCP mount.
+        routes += web_routes(jobs, origin, web_password)
+    else:
+        routes.insert(0, Route("/", homepage))
     app = Starlette(
-        routes=[Route("/", homepage), Route("/connect", homepage), Route("/healthz", health),
-                Route("/files/{job_id}/{name}", artifact), Mount("/", app=_MCPPath(transport, endpoint))],
+        routes=[*routes, Mount("/", app=_MCPPath(transport, endpoint))],
         lifespan=lifespan,
     )
     app.router.redirect_slashes = False
@@ -259,8 +265,9 @@ def main():
     origin = deployment_origin(os.environ)
     if not key and not public:
         raise SystemExit("Set VFG_MCP_KEY or explicitly opt in to an open endpoint with VFG_PUBLIC_MCP=1.")
+    web_password = os.environ.get("VFG_WEB_PASSWORD") or None
     root = Path(os.environ.get("VFG_JOB_ROOT") or Path(tempfile.gettempdir())/"vfg-hosted-jobs")
-    app = make_app(RenderJobs(root), origin, key, public=public)
+    app = make_app(RenderJobs(root), origin, key, public=public, web_password=web_password)
     # Access paths for both the MCP server and stored videos are bearer capabilities.
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "7860")), access_log=False)
 

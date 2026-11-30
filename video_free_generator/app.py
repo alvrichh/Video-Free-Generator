@@ -21,6 +21,13 @@ def default_cache():
     return Path(home) / 'video-free-generator'
 
 
+def stock_providers(source):
+    """Auto prefers Pexels when its free key is configured, then Commons; motion graphics cover the rest."""
+    if source != 'auto':
+        return [source]
+    return (['pexels'] if os.environ.get('PEXELS_API_KEY', '').strip() else []) + ['commons']
+
+
 def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
@@ -91,13 +98,18 @@ def create_video(prompt='', *, output=None, source='auto', duration=None, storyb
                 from .comfy import generate_clip
                 asset = generate_clip(row['query'], cache, workflow=Path(workflow), server=server, seed=index)
             else:
-                try:
-                    asset = find_clip(row['query'], cache, used, provider='commons' if source == 'auto' else source,
-                                      local_dir=Path(local_dir) if local_dir else None)
-                except StockError as exc:
-                    if source != 'auto':
-                        raise
-                    note = str(exc)
+                for provider in stock_providers(source):
+                    try:
+                        asset = find_clip(row['query'], cache, used, provider=provider,
+                                          local_dir=Path(local_dir) if local_dir else None)
+                    except StockError as exc:
+                        if source != 'auto':
+                            raise
+                        note = str(exc)
+                        continue
+                    if asset is not None:
+                        note = None
+                        break
                 if asset is None and source != 'auto':
                     raise ValueError(f'No unused {source} clip for scene {index} ({row["query"]}). Try another query, add footage, or select auto.')
             if asset is None:

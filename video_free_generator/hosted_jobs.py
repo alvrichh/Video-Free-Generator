@@ -288,6 +288,9 @@ class RenderJobs:
 
     def _subprocess(self, job):
         env = os.environ.copy()
+        # The render needs the Pexels key, but never the page password or the MCP key.
+        for secret in ('VFG_WEB_PASSWORD', 'VFG_MCP_KEY'):
+            env.pop(secret, None)
         # FFmpeg can reject 4K originals before allocating decoded frames. Commons 720p is preferred.
         env['VFG_MAX_INPUT_PIXELS'] = str(1920 * 1088)
         for key in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'NUMEXPR_NUM_THREADS',

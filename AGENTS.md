@@ -42,7 +42,7 @@ python -m video_free_generator create --storyboard storyboard.json --format port
 ```
 
 - `--format`: use `portrait` (9:16) unless the person asks for horizontal, YouTube or square (`landscape`, `full-hd`, `square`). A request sent from a phone chat usually means a vertical video.
-- `--source auto` (the default) fetches licensed clips from Wikimedia Commons and uses motion graphics for any scene it cannot cover. If the network is blocked, add `--source graphics`.
+- `--source auto` (the default) fetches licensed clips from Pexels when `PEXELS_API_KEY` is set, then from Wikimedia Commons, and uses motion graphics for any scene it cannot cover. If the network is blocked, add `--source graphics`.
 - Brand: `--brand "Name"`, and `--logo path.png` if the person attached a logo.
 - A render takes seconds on a CPU. Use a new `--output` folder for each attempt.
 

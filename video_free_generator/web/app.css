@@ -1,0 +1,133 @@
+:root {
+  color-scheme: light dark;
+  --ink: #17201d;
+  --muted: #4b6457;
+  --paper: #f6f5f0;
+  --panel: #ffffff;
+  --line: #c9cec7;
+  --green: #204d39;
+  --on-green: #ffffff;
+  --acid: #d4fc86;
+  --error: #9b2c1f;
+  --focus: #518e42;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #eef2ea;
+    --muted: #a9bcae;
+    --paper: #121815;
+    --panel: #1b2420;
+    --line: #34413a;
+    --green: #d4fc86;
+    --on-green: #17201d;
+    --error: #ffb4a6;
+    --focus: #d4fc86;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.5 Inter, "Segoe UI", system-ui, sans-serif;
+}
+header, main, footer { width: min(40rem, 100% - 32px); margin-inline: auto; }
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 750; letter-spacing: -.01em; }
+main { flex: 1; padding: 24px 0 32px; }
+footer { padding: 16px 0 24px; font-size: .85rem; color: var(--muted); }
+a { color: inherit; text-underline-offset: 3px; }
+h1 { font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1.05; margin: 16px 0 8px; letter-spacing: -.02em; }
+h2 { font-size: 1.25rem; margin: 0 0 8px; }
+.lede { color: var(--muted); margin: 0 0 24px; }
+label, legend { font-weight: 650; }
+form { display: grid; gap: 16px; }
+textarea, select, input[type="password"] {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+textarea { resize: vertical; min-height: 8.5rem; margin-top: 6px; }
+select { margin-top: 6px; min-height: 44px; }
+fieldset { border: 0; padding: 0; margin: 0; }
+.formats { display: flex; flex-wrap: wrap; gap: 8px; }
+.formats legend { margin-bottom: 6px; }
+.formats label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  font-weight: 550;
+  cursor: pointer;
+}
+.formats label:has(input:checked) { border-color: var(--green); outline: 2px solid var(--green); outline-offset: -2px; }
+.row { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; }
+.row > label:first-child { flex: 1 1 12rem; }
+.check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--green); width: 1.15rem; height: 1.15rem; }
+button, .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--green);
+  color: var(--on-green);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:disabled, button[aria-disabled="true"] { opacity: .6; cursor: progress; }
+.secondary { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+.ghost { background: transparent; color: var(--ink); min-height: 44px; padding: 0 12px; }
+button:focus-visible, a:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+#result { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+#status { margin: 0 0 12px; color: var(--muted); min-height: 1.5em; }
+progress { width: 100%; height: 6px; accent-color: var(--green); }
+video {
+  display: block;
+  width: 100%;
+  max-height: 70dvh;
+  margin: 12px 0 16px;
+  border-radius: 12px;
+  background: #000;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.actions > * { flex: 1 1 9rem; }
+details { margin-top: 20px; }
+summary { cursor: pointer; font-weight: 650; min-height: 44px; display: flex; align-items: center; }
+#credit-list { padding-left: 1.1rem; margin: 8px 0; font-size: .9rem; overflow-wrap: anywhere; }
+#credit-list li { margin-bottom: 6px; }
+.install { margin-top: 28px; }
+.error { color: var(--error); font-weight: 600; margin: 0 0 12px; }
+.login main { display: flex; flex-direction: column; justify-content: center; max-width: 26rem; }
+.mark { border-radius: 16px; }
+.password { display: flex; gap: 8px; margin-top: -10px; }
+.password input { flex: 1; }
+[hidden] { display: none !important; }

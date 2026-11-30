@@ -2,6 +2,8 @@
 
 The default provider searches Wikimedia Commons with the public MediaWiki API. It reads machine-readable licensing and attribution, ranks matches by the search words in the title and downloads one film clip per selected scene. Search in concrete visual terms such as `red fox`, `forklift` or `ferry terminal`. Video, language and licence metadata come from the file record. Keep the attribution, original work URL, licence and description of edits with the published film. A frame-by-frame preview helps catch adjacent subjects the search engine also returns. [MediaWiki file metadata](https://www.mediawiki.org/wiki/API:Imageinfo) · [Reusing Commons content](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia)
 
+The default `auto` mode asks Pexels first when `PEXELS_API_KEY` is set, then Commons, and draws motion graphics for any scene neither covers. A Pexels error never stops the film: the scene moves on to Commons.
+
 | Provider | Setup | What is recorded |
 | --- | --- | --- |
 | `commons` | Internet connection, no account or API key. | Commons file page, licence name and licence URL. The creator credit uses the plain text of the file's explicit attribution instructions when supplied, otherwise the artist field. The selector accepts identified CC BY and CC0 terms and explicit public-domain records. It skips records with declared restrictions and share-alike or ambiguous terms. Rights can depend on the jurisdiction of publication. |

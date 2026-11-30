@@ -20,6 +20,10 @@ Hay dos caminos. Los dos funcionan desde el móvil.
 
 **Con un plugin.** Puedes pedir un vídeo de hasta 30 segundos y recibir el enlace al MP4 en el chat. La configuración inicial se hace en el navegador. El plugin usa tu servicio gratuito de Render para el montaje. [Desplegar en Render](https://render.com/deploy?repo=https://github.com/alvrichh/Video-Free-Generator) · [Conectar con ChatGPT paso a paso](docs/CHATGPT.md)
 
+## Web privada en el móvil
+
+El servidor gratuito también puede mostrar una página propia con contraseña: escribes la idea, pulsas **Generar vídeo** y lo compartes en WhatsApp o Instagram desde el mismo móvil. Se instala en la pantalla de inicio como una app y, con tu clave gratuita de Pexels, busca metraje real antes que gráficos. [Publicar la web en Hugging Face o Render](docs/WEB.md)
+
 ## El equipo creativo
 
 Cada vídeo pasa por seis roles. El **guionista** escribe las escenas y la locución. El **director** elige el encuadre. **Iluminación** decide el tratamiento del color. El **editor** propone los cortes y fundidos. El **músico** elige el ritmo y el arreglo. El **coordinador** compara propuestas, respeta las decisiones que has fijado y entrega las instrucciones al montaje.
@@ -68,7 +72,7 @@ Si no indicas `--format`, las palabras «vertical», «TikTok», «Reels» o «9
 
 | Modo | Qué hace |
 | --- | --- |
-| `auto` | Busca vídeos con licencia compatible en Wikimedia Commons. Si una búsqueda falla o se queda sin tomas distintas, dibuja gráficos en movimiento y registra el motivo. |
+| `auto` | Busca vídeos con licencia compatible en Pexels si has definido `PEXELS_API_KEY`, y después en Wikimedia Commons. Si una búsqueda falla o se queda sin tomas distintas, dibuja gráficos en movimiento y registra el motivo. |
 | `commons` | Exige metraje de Commons para cada toma con búsqueda. Devuelve un error si una toma queda sin cubrir. |
 | `pexels` | Busca a través de la API oficial con tu clave gratuita `PEXELS_API_KEY`. |
 | `local` | Usa tus vídeos con `--clips ruta/carpeta`. Los nombres o los títulos en sus fichas deben describir la toma. |

@@ -16,6 +16,8 @@ Guarda estos valores sólo en el panel del alojamiento. No los escribas en el re
 
 ## Publicar en Hugging Face Spaces
 
+> Desde finales de noviembre de 2026, Hugging Face sólo deja crear Spaces **Docker** o **Gradio** con un plan de pago (PRO). Los Spaces gratuitos son sólo estáticos y no pueden ejecutar este servidor. Para publicar gratis, usa [Render](#publicar-en-render).
+
 1. En [huggingface.co/new-space](https://huggingface.co/new-space) crea un Space con **SDK Docker** y el hardware gratuito **CPU basic**. Puede ser público: la página pide contraseña.
 2. Sube los dos archivos de [`deploy/huggingface/`](../deploy/huggingface) a la raíz del Space: `README.md` y `Dockerfile`. El `Dockerfile` instala el programa desde este repositorio. Para fijar una versión probada, cambia `VFG_REF` por el identificador de un commit.
 3. En **Settings → Variables and secrets** crea los secretos `VFG_WEB_PASSWORD`, `VFG_MCP_KEY` y, si la tienes, `PEXELS_API_KEY`.

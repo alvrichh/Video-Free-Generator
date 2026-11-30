@@ -11,12 +11,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 RUN apt-get update \
     && apt-get install -y --no-install-recommends fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --uid 1000 --create-home video
+    && useradd --uid 1000 --create-home vfg
 
 RUN python -m pip install --disable-pip-version-check --no-cache-dir \
     "video-free-generator[chatgpt] @ https://github.com/alvrichh/Video-Free-Generator/archive/${VFG_REF}.zip"
 
-USER video
-WORKDIR /home/video
+USER vfg
+WORKDIR /home/vfg
 EXPOSE 7860
 CMD ["python", "-m", "video_free_generator.chatgpt_server"]

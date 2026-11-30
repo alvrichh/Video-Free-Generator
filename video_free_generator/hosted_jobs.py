@@ -26,6 +26,9 @@ JOB_BYTES = 384 * 1024**2
 RENDER_RSS = 320 * 1024**2
 RENDER_SECONDS = 240
 SESSION_MARKER = '.vfg-hosted-session-v1'
+# Fixed failure reasons that may be logged; anything else is logged by exception type only.
+REASONS = {'time budget exceeded', 'disk budget exceeded', 'memory budget exceeded', 'incomplete output',
+           'Worker stopping.'} | {f'worker exited with code {n}' for n in range(-64, 256)}
 LOG = logging.getLogger(__name__)
 
 
@@ -50,6 +53,7 @@ class _Job:
     state: str = 'queued'
     message: str = 'Waiting for the render worker.'
     finished: float | None = None
+    simplified: str | None = None
 
 
 def _remove(path):
@@ -101,6 +105,8 @@ def _summary(job):
     result = {'job_id': job.token, 'state': job.state, 'message': job.message}
     if job.state == 'done':
         result['artifacts'] = list(FILES)
+        if job.simplified:
+            result['simplified'] = job.simplified
     return result
 
 
@@ -158,22 +164,41 @@ def _worker(request, directory):
             os.sched_setaffinity(0, {min(os.sched_getaffinity(0))})
         except (OSError, ValueError):
             pass
-    from .app import create_video
+    from .app import create_video, write_json
+    from .simplify import keyword_plan
     cache, output = directory/'cache', directory/'output'
     kwargs = dict(output=output, cache=cache, model='basic', voice='none',
                   size=SIZES[request['format']], fps=FPS, duration=request['duration'],
                   music=request['music'])
-    try:
-        create_video(request['prompt'], source=request['source'], **kwargs)
-    except (RuntimeError, OSError):
-        if request['source'] != 'auto':
-            raise
-        # A stock codec may exceed the free worker's capabilities.
-        _remove(cache)
-        create_video(request['prompt'], source='graphics', **kwargs)
-        fallback = True
+    source = request['source']
+    # The whole brief first; its keywords when the planner or the stock cannot cope; graphics last.
+    if request.get('light'):
+        attempts = [('keywords', 'graphics')]
     else:
-        fallback = False
+        attempts = [('brief', source)] + ([('brief', 'graphics')] if source == 'auto' else [])
+        attempts += [('keywords', source)] + ([('keywords', 'graphics')] if source == 'auto' else [])
+    error, words, storyboard = None, None, directory/'keywords.json'
+    for how, chosen in attempts:
+        if how == 'brief' and chosen == 'graphics' and isinstance(error, ValueError):
+            continue  # The planner rejected the brief; graphics would not change that.
+        try:
+            if how == 'keywords':
+                if words is None:
+                    plan, words = keyword_plan(request['prompt'], request['duration'])
+                    write_json(storyboard, plan)
+                create_video('', storyboard=storyboard, source=chosen, **kwargs)
+            else:
+                create_video(request['prompt'], source=chosen, **kwargs)
+        except (ValueError, RuntimeError, OSError) as exc:
+            error = exc
+            _remove(cache)
+            continue
+        break
+    else:
+        raise error
+    fallback = chosen == 'graphics' and source != 'graphics'
+    if how == 'keywords':
+        (output/'simplified.txt').write_text(', '.join(words or ())[:300], encoding='utf-8')
     # Public credits explain stock fallbacks without publishing raw provider exceptions.
     sources_path = output/'sources.json'
     sources = json.loads(sources_path.read_text(encoding='utf-8'))
@@ -286,7 +311,7 @@ class RenderJobs:
                 raise JobNotFound('Unknown artifact.')
             return path
 
-    def _subprocess(self, job):
+    def _subprocess(self, job, request):
         env = os.environ.copy()
         # The render needs the Pexels key, but never the page password or the MCP key.
         for secret in ('VFG_WEB_PASSWORD', 'VFG_MCP_KEY'):
@@ -301,15 +326,19 @@ class RenderJobs:
                                 start_new_session=(os.name != 'nt'), env=env)
         try:
             with proc.stdin:
-                proc.stdin.write(json.dumps(job.request).encode())
+                proc.stdin.write(json.dumps(request).encode())
             deadline = time.monotonic()+RENDER_SECONDS
             while proc.poll() is None:
                 if self._stopping.wait(.35):
                     raise RuntimeError('Worker stopping.')
-                if time.monotonic() > deadline or _disk_size(job.directory) > JOB_BYTES or _linux_tree_rss(proc.pid) > RENDER_RSS:
-                    raise RuntimeError('Render resource budget exceeded.')
+                if time.monotonic() > deadline:
+                    raise RuntimeError('time budget exceeded')
+                if _disk_size(job.directory) > JOB_BYTES:
+                    raise RuntimeError('disk budget exceeded')
+                if _linux_tree_rss(proc.pid) > RENDER_RSS:
+                    raise RuntimeError('memory budget exceeded')
             if proc.returncode:
-                raise RuntimeError('Render failed.')
+                raise RuntimeError(f'worker exited with code {proc.returncode}')
         finally:
             if proc.poll() is None:
                 _stop_process(proc)
@@ -325,25 +354,44 @@ class RenderJobs:
                     continue
                 job = self._queue.popleft()
                 job.state, job.message = 'running', 'Preparing the footage, music and captions.'
-            try:
-                out, cache = job.directory/'output', job.directory/'cache'
-                if self._runner is None:
-                    self._subprocess(job)
-                else:
-                    self._runner(dict(job.request), out, cache)
-                if _disk_size(out) > JOB_BYTES or any(
-                        (out/name).resolve() != out/name or not (out/name).is_file() or not (out/name).stat().st_size
-                        for name in FILES):
-                    raise RuntimeError('Incomplete output.')
-                _remove(cache)
-                state, message = 'done', 'Your video is ready.'
-            except Exception:
-                LOG.warning('A hosted render failed or exceeded its budget.')
+            out, cache = job.directory/'output', job.directory/'cache'
+            state, message, simplified = 'error', 'The render could not finish. Try again in a minute.', None
+            # A failed or over-budget render gets one light retry: keywords and motion graphics only.
+            for light in (False, True):
+                request = dict(job.request, light=True) if light else dict(job.request)
+                try:
+                    if self._runner is None:
+                        self._subprocess(job, request)
+                    else:
+                        self._runner(request, out, cache)
+                    if _disk_size(out) > JOB_BYTES or any(
+                            (out/name).resolve() != out/name or not (out/name).is_file() or not (out/name).stat().st_size
+                            for name in FILES):
+                        raise RuntimeError('incomplete output')
+                    _remove(cache)
+                    marker = out/'simplified.txt'
+                    if marker.is_file():
+                        simplified = marker.read_text(encoding='utf-8', errors='replace')[:300] or None
+                    state, message = 'done', 'Your video is ready.'
+                    break
+                except Exception as exc:
+                    # Only fixed reasons or exception types are logged; the prompt never reaches the log.
+                    reason = str(exc) if isinstance(exc, RuntimeError) and str(exc) in REASONS else type(exc).__name__
+                    LOG.warning('A hosted render failed (%s)%s.', reason,
+                                '' if light else '; retrying with keywords and motion graphics')
+                    for folder in (out, cache):
+                        try:
+                            _remove(folder)
+                        except OSError:
+                            pass
+                    if self._stopping.is_set():
+                        break
+            if state != 'done':
                 try:
                     _remove(job.directory)
                 except OSError:
                     pass
-                state, message = 'error', 'The render could not finish. Try a shorter prompt or use graphics.'
+            job.simplified = simplified
             with self._condition:
                 job.state, job.message, job.finished = state, message, time.monotonic()
 

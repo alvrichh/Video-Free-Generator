@@ -79,6 +79,7 @@ class WebRoundTripTests(unittest.IsolatedAsyncioTestCase):
                 if name == "sources.json":
                     data = json.dumps(credits).encode()
                 (output/name).write_bytes(data)
+            (output/"simplified.txt").write_text("panadería, horno", encoding="utf-8")
 
         self.jobs = RenderJobs(Path(self.temp.name), runner=render)
         self.key = secrets.token_urlsafe(32)
@@ -179,6 +180,7 @@ class WebRoundTripTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.requests[0]["source"], "auto")
         self.assertEqual((self.requests[0]["format"], self.requests[0]["music"]), ("portrait", False))
         self.assertEqual(done["credits"][0]["provider"], "pexels")
+        self.assertEqual(done["simplified"], "panadería, horno")
         self.assertEqual(done["credits"][1]["type"], "graphics")
         video = await self.client.get(done["files"]["web.mp4"])
         self.assertEqual(video.status_code, 200)

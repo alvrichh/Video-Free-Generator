@@ -155,6 +155,7 @@ def make_app(jobs, public_url, access_key=None, *, public=False, web_password=No
         instructions=(
             "Create a short video from a brief, retain its job_id, and check its status. "
             "When done, give the user the web.mp4 download link and the sources.json credit link. "
+            "If the result has 'simplified', say the brief was reduced to those keywords. "
             "Each download link grants access to its holder while the render is retained."
         ),
         stateless_http=True, json_response=True, max_request_body_size=64*1024, log_level="WARNING",
@@ -166,7 +167,7 @@ def make_app(jobs, public_url, access_key=None, *, public=False, web_password=No
     )
 
     def present(record):
-        result = {k: record[k] for k in ("job_id", "state", "message") if k in record}
+        result = {k: record[k] for k in ("job_id", "state", "message", "simplified") if k in record}
         if result["state"] == "done":
             links = {}
             for name in FILES:

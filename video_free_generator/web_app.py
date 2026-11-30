@@ -49,7 +49,7 @@ STATE_TEXT = {
     "queued": "En cola. Empieza en cuanto termine el vídeo anterior.",
     "running": "Montando el vídeo: buscando planos, música y subtítulos.",
     "done": "Tu vídeo está listo.",
-    "error": "No se pudo terminar el vídeo. Prueba con un texto más corto o vuelve a intentarlo.",
+    "error": "No se pudo terminar el vídeo, ni siquiera con una versión simplificada. Vuelve a intentarlo en un minuto.",
 }
 
 
@@ -229,6 +229,8 @@ def web_routes(jobs, origin, password):
                 result["files"] = {name: f"/files/{record['job_id']}/{name}"
                                    for name in ("web.mp4", "video.mp4", "poster.jpg", "captions.vtt")}
                 result["credits"] = _credits(jobs.artifact(record["job_id"], "sources.json"))
+                if record.get("simplified"):
+                    result["simplified"] = str(record["simplified"])[:300]
             except (JobNotFound, ArtifactNotReady, OSError):
                 return {"job_id": record["job_id"], "state": "error", "message": "El vídeo ya no está disponible."}
         return result

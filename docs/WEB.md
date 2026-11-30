@@ -33,6 +33,7 @@ La plantilla [`render.yaml`](../render.yaml) ya pide `VFG_WEB_PASSWORD` y `PEXEL
 ## Qué puedes generar
 
 - Vídeos de 3 a 30 segundos: vertical de 360 × 640, horizontal de 640 × 360 o cuadrado de 480 × 480, a 20 fps.
+- Si el texto no se puede planificar (por ejemplo, pide otro idioma o enumera demasiadas cosas), el vídeo se hace con sus palabras clave, una escena por objeto, y la página dice qué palabras usó. Si el servidor se queda sin tiempo o memoria, se reintenta una vez con palabras clave y gráficos animados.
 - Dos montajes a la vez como máximo. Si la cola está llena, la página lo indica.
 - Los vídeos y sus enlaces se borran una hora después de terminar, o antes si el servidor se reinicia o se duerme. Descarga o comparte el vídeo cuando esté listo.
 - El guion lo escriben las reglas básicas del programa, sin modelo de IA. Para un guion más trabajado, usa el camino de [AGENTS.md](../AGENTS.md) o la instalación local con Ollama.

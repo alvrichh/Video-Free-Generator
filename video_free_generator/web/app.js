@@ -136,7 +136,9 @@ if (form) {
   function finished(job) {
     progress.hidden = true;
     busy(false);
-    status.textContent = job.message;
+    status.textContent = job.simplified
+      ? `${job.message} No entendí todo el texto, así que lo hice con estas palabras: ${job.simplified.split(', ').join(' · ')}.`
+      : job.message;
     player.poster = job.files['poster.jpg'];
     player.src = job.files['web.mp4'];
     player.hidden = false;

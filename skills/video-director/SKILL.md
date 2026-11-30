@@ -5,7 +5,7 @@ description: Turn a creative brief into a locally rendered short video with the 
 
 # Video director
 
-Work from a checkout of `alvrichh/Video-Free-Generator`. Use the installed `vfg` command, or run `python -m video_free_generator` from the checkout. The README documents installation and the available sources.
+Work from a checkout of `alvrichh/Video-Free-Generator`. When a person sends one message and expects a finished video back, follow [AGENTS.md](../../AGENTS.md) step by step. Use the installed `vfg` command, or run `python -m video_free_generator` from the checkout. The README documents installation and the available sources.
 
 The creative crew is part of the executable. To inspect its work before rendering, run `vfg plan "<brief>" --output storyboard.json --crew-output crew.json`. Read the separate writing, directing, lighting, editing and music contributions together with the coordinator's resolved choices. Change only requested scene fields before rendering the approved storyboard. [Production roles](../../docs/CREW.md)
 

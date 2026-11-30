@@ -34,7 +34,7 @@ _SEEDS = [
     (r'\b(cycling|ciclismo|bicycles?|bicicletas?)\b',
      [('Before the ride','Bicycle wheel','Antes de salir'),('On the climb','Cyclist climbing hill','La subida'),('The open road','Bicycle country road','Carretera abierta')]),
 ]
-_PREFIX = re.compile(r'^(?:(?:please\s+)?(?:make|create|generate|produce|haz|crea|genera|produce)\s+(?:(?:me|un|una|a|an)\s+)?|(?:a|un|una)\s+)?(?:(?:short|corto|cinematic|comercial|promocional|promotional|de|\d+[- ]?(?:seconds?|segundos?))\s+)*(?:video|vídeo|film|spot|anuncio|commercial|montage|montaje)\b\s*(?:(?:short|corto|commercial|comercial|promocional|cinemático)\s*)*(?:(?:de|about|for|sobre|of|para|showing|featuring)\s+)?', re.I)
+_PREFIX = re.compile(r'^(?:(?:please\s+)?(?:make|create|generate|produce|haz|crea|genera|produce)\s+(?:(?:me|un|una|a|an)\s+)?|(?:a|un|una)\s+)?(?:(?:short|corto|cinematic|comercial|promocional|promotional|vertical|horizontal|square|portrait|landscape|de|\d+[- ]?(?:seconds?|segundos?))\s+)*(?:video|vídeo|film|spot|anuncio|commercial|montage|montaje|reels?|tik ?tok)\b\s*(?:(?:short|corto|commercial|comercial|promocional|cinemático|vertical|horizontal|cuadrado|square|(?:de\s+)?\d+[- ]?(?:seconds?|segundos?))\s*)*(?:(?:de|about|for|sobre|of|para|showing|featuring)\s+)?', re.I)
 _SYSTEM = ('Return JSON with an array named scenes. For each scene give title '
            '(short, legible on screen), narration (one speakable sentence), query (concrete English '
            'stock footage keywords), and lang (two-letter language of narration). Follow the brief, '

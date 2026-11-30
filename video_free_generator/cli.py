@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -9,6 +10,17 @@ from .app import create_video, default_cache, direct_video
 from .local_planner import install_planner
 
 SIZES = {'landscape':(1280,720), 'portrait':(720,1280), 'square':(960,960), 'full-hd':(1920,1080)}
+# A phone brief usually names its destination instead of an aspect ratio.
+FORMAT_HINTS = (('portrait', re.compile(r'\b(?:vertical|portrait|9:16|tik ?tok|reels?|youtube shorts|instagram stories)\b', re.I)),
+                ('square', re.compile(r'\b(?:cuadrado|square|1:1)\b', re.I)))
+
+
+def format_for(prompt):
+    """Pick the frame a written brief asks for; landscape when it names none."""
+    for name, pattern in FORMAT_HINTS:
+        if prompt and pattern.search(prompt):
+            return name
+    return 'landscape'
 
 
 def main(argv=None):
@@ -32,7 +44,8 @@ def main(argv=None):
     inputs.add_argument('--storyboard', type=Path)
     create.add_argument('-o','--output', type=Path)
     create.add_argument('--duration', type=float, help='Target seconds, 3 to 180; voice can extend the edit')
-    create.add_argument('--format', choices=SIZES, default='landscape')
+    create.add_argument('--format', choices=['auto', *SIZES], default='auto',
+                        help='auto reads vertical, TikTok, Reels or square from the prompt; otherwise landscape')
     create.add_argument('--source', choices=['auto','commons','pexels','graphics','local','comfy'], default='auto')
     create.add_argument('--cache', type=Path)
     create.add_argument('--clips', type=Path, help='Your folder of licensed footage for --source local')
@@ -71,10 +84,13 @@ def main(argv=None):
             else:
                 print(json.dumps(data,indent=2,ensure_ascii=False))
         else:
+            frame = format_for(args.prompt) if args.format == 'auto' else args.format
+            if args.format == 'auto':
+                print(f'Format: {frame}', file=sys.stderr, flush=True)
             out = create_video(args.prompt, output=args.output, source=args.source, duration=args.duration,
                                storyboard=args.storyboard, cache=args.cache, local_dir=args.clips, model=args.ollama_model,
                                voice=args.voice, model_dir=args.model_dir, music=not args.no_music, logo=args.logo,
-                               brand=args.brand, size=SIZES[args.format], workflow=args.workflow, server=args.server,
+                               brand=args.brand, size=SIZES[frame], workflow=args.workflow, server=args.server,
                                progress=lambda msg: print(msg,file=sys.stderr,flush=True))
             print(out/'video.mp4')
     except (ValueError, RuntimeError, OSError, ImportError) as exc:

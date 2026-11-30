@@ -10,7 +10,15 @@ Escribe un prompt y genera un vídeo en tu ordenador. La herramienta prepara el 
 
 ## Crear un vídeo desde ChatGPT
 
-Puedes pedir un vídeo de hasta 30 segundos y recibir el enlace al MP4 en el chat. La configuración inicial se hace en el navegador. El plugin usa tu servicio gratuito de Render para el montaje. [Desplegar en Render](https://render.com/deploy?repo=https://github.com/alvrichh/Video-Free-Generator) · [Conectar con ChatGPT paso a paso](docs/CHATGPT.md)
+Hay dos caminos. Los dos funcionan desde el móvil.
+
+**Sin configurar nada.** Pásale el repositorio a un asistente que pueda ejecutar código, por ejemplo el modo agente de ChatGPT o Codex. Copia este mensaje y cambia el brief:
+
+> Usa https://github.com/alvrichh/Video-Free-Generator y sigue su AGENTS.md. Hazme un vídeo vertical de 15 segundos sobre una panadería de barrio: el horno al amanecer, el pan saliendo y una clienta sonriendo. Termina con «Te esperamos». Devuélveme el MP4.
+
+[AGENTS.md](AGENTS.md) le indica al asistente cómo instalar el proyecto, escribir el guion con búsquedas en inglés, renderizar en 9:16, revisar que cada plano encaje y entregarte `web.mp4` con los créditos. Si el asistente no tiene internet, abre el enlace del repositorio en el móvil, descarga el ZIP (**Code → Download ZIP**), adjúntalo en el chat y envía el mismo mensaje. Sin conexión, el vídeo usa gráficos animados en lugar de metraje.
+
+**Con un plugin.** Puedes pedir un vídeo de hasta 30 segundos y recibir el enlace al MP4 en el chat. La configuración inicial se hace en el navegador. El plugin usa tu servicio gratuito de Render para el montaje. [Desplegar en Render](https://render.com/deploy?repo=https://github.com/alvrichh/Video-Free-Generator) · [Conectar con ChatGPT paso a paso](docs/CHATGPT.md)
 
 ## El equipo creativo
 
@@ -54,7 +62,7 @@ vfg plan "Una finca de café; el tueste; una taza de espresso" --output cafe.jso
 vfg create --storyboard cafe.json --output videos/cafe-01
 ```
 
-El director básico entiende escenas escritas en español o inglés. Usa frases cortas o separa las tomas con punto y coma. Puedes fijar una duración en el prompt o con `--duration`, y dar una frase de cierre entre comillas. Para una campaña con una historia más elaborada, el planificador opcional escribe el guion con un modelo local. En el JSON editable también puedes definir el texto exacto de cada toma, sus palabras de búsqueda, una tarjeta de datos y el cierre. `--logo ruta/logo.png` y `--brand "Tu marca"` incorporan tu identidad al montaje.
+Si no indicas `--format`, las palabras «vertical», «TikTok», «Reels» o «9:16» del prompt eligen el formato vertical, y «cuadrado» el 1:1. El director básico entiende escenas escritas en español o inglés. Usa frases cortas o separa las tomas con punto y coma. Puedes fijar una duración en el prompt o con `--duration`, y dar una frase de cierre entre comillas. Para una campaña con una historia más elaborada, el planificador opcional escribe el guion con un modelo local. En el JSON editable también puedes definir el texto exacto de cada toma, sus palabras de búsqueda, una tarjeta de datos y el cierre. `--logo ruta/logo.png` y `--brand "Tu marca"` incorporan tu identidad al montaje.
 
 ## Elegir de dónde salen las imágenes
 

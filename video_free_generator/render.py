@@ -7,13 +7,17 @@ import json
 import math
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 import wave
 from functools import lru_cache
 from pathlib import Path
 
-import imageio_ffmpeg
+try:
+    import imageio_ffmpeg
+except ImportError:  # An offline sandbox can still render with an installed FFmpeg.
+    imageio_ffmpeg = None
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -32,8 +36,72 @@ LOOK_FILTERS = {
 HORIZONTAL = {"left": 0.0, "center": 0.5, "right": 1.0}
 
 
+@lru_cache(maxsize=1)
+def _ffmpeg_exe():
+    if imageio_ffmpeg is not None:
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    found = os.environ.get("IMAGEIO_FFMPEG_EXE") or shutil.which("ffmpeg")
+    if not found:
+        raise RuntimeError("FFmpeg not found. Install imageio-ffmpeg or put an ffmpeg executable on PATH.")
+    return found
+
+
+def _probe(source):
+    """Return the size and duration of a clip with or without imageio-ffmpeg."""
+    if imageio_ffmpeg is not None:
+        info = imageio_ffmpeg.read_frames(str(source),input_params=["-protocol_whitelist","file,pipe"])
+        try:
+            return next(info)
+        finally:
+            info.close()
+    result = subprocess.run([_ffmpeg_exe(), "-hide_banner", "-nostdin", "-protocol_whitelist", "file,pipe",
+                             "-i", str(source)], capture_output=True)
+    text = result.stderr.decode("utf-8", "replace")
+    size = re.search(r"Stream #.*Video:.*?\s(\d{2,5})x(\d{2,5})\b", text)
+    duration = re.search(r"Duration: (\d+):(\d+):(\d+(?:\.\d+)?)", text)
+    return {"size": (int(size[1]), int(size[2])) if size else None,
+            "duration": int(duration[1])*3600 + int(duration[2])*60 + float(duration[3]) if duration else 0}
+
+
+def _brightness(video, moment, decode_opts=()):
+    try:
+        raw = _ffmpeg(*decode_opts, "-ss", f"{moment:.3f}", "-i", video, "-frames:v", "1", "-vf", "scale=64:64",
+                      "-f", "rawvideo", "-pix_fmt", "gray", "-")
+    except RuntimeError:
+        return None
+    pixels = np.frombuffer(raw, np.uint8)
+    return (float(pixels.mean()), float(pixels.std())) if pixels.size else None
+
+
+def _lit_start(source, start, duration, target, decode_opts=()):
+    """Move the entry point past a dark intro, keeping the default when the clip opens on a picture."""
+    if not duration:
+        return start
+    latest = max(0.0, duration - target)
+    for moment in dict.fromkeys(min(latest, t) for t in (start, duration*.2, duration*.4, duration*.6)):
+        sample = _brightness(source, moment + min(target, duration)/2, decode_opts)
+        if sample and sample[0] >= 24:
+            return moment
+    return start
+
+
+def _poster_time(video, entries):
+    """Use the first opening scene with a visible picture, so a dark intro never becomes the poster."""
+    times = [max(0, (e["start"] + e["end"]) / 2) for e in entries[:3]] or [0]
+    best, best_detail = times[0], -1.0
+    for moment in times:
+        sample = _brightness(video, moment)
+        if not sample:
+            continue
+        if sample[0] >= 24:
+            return moment
+        if sample[1] > best_detail + 4:
+            best, best_detail = moment, sample[1]
+    return best
+
+
 def _ffmpeg(*args):
-    command = [imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-nostdin", "-y",
+    command = [_ffmpeg_exe(), "-hide_banner", "-nostdin", "-y",
                "-loglevel", "error", *map(str, args)]
     result = subprocess.run(command, capture_output=True)
     if result.returncode:
@@ -207,7 +275,7 @@ def _animated_still(scene, idx, source, work, size, fps, frames, overlay, target
 
 def _hosted_footage_info(source, decode_opts, pixel_cap):
     # Decode just one bounded frame. No frame pixels or untrusted logs leave this subprocess.
-    command = [imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-nostdin", *decode_opts,
+    command = [_ffmpeg_exe(), "-hide_banner", "-nostdin", *decode_opts,
                "-i", str(source), "-map", "0:v:0", "-frames:v", "1", "-an", "-sn", "-f", "null", "-"]
     try:
         probe = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=25)
@@ -248,11 +316,7 @@ def _picture(scene, idx, work, size, fps, frames, logo, brand):
         decode_opts += ["-threads", "1", "-max_alloc", str(64 * 1024**2), "-max_pixels", str(cap)]
         metadata = _hosted_footage_info(source, decode_opts, cap)
     else:
-        info = imageio_ffmpeg.read_frames(str(source), input_params=decode_opts)
-        try:
-            metadata = next(info)
-        finally:
-            info.close()
+        metadata = _probe(source)
     if not metadata.get("size"):
         raise ValueError(f"No video stream in scene {idx+1}: {source.name}")
     duration = metadata.get("duration") or 0
@@ -262,7 +326,7 @@ def _picture(scene, idx, work, size, fps, frames, logo, brand):
     if limit < frames:
         # Reserve a readable graphic beat even when a clip narrowly misses its target.
         limit = min(limit, frames - min(frames//2, max(1, round(.4*fps))))
-    start = min(1.0, max(0,(duration-target)/3))
+    start = _lit_start(source, min(1.0, max(0,(duration-target)/3)), duration, target, decode_opts)
     inputs = [*decode_opts, "-ss", f"{start:.6f}", "-i", source]
     center = HORIZONTAL[scene.get("framing", "center")]
     filters = (f"setpts=(PTS-STARTPTS)*{stretch:.9f},fps={fps}:round=up:eof_action=pass,"
@@ -526,7 +590,7 @@ def render(scenes, out: Path, *, size=(1280,720), fps=24, voice="none", model_di
                 "-movflags","+faststart",work/"video.mp4")
         _ffmpeg("-i",work/"video.mp4","-map","0","-c:v","libx264","-threads","3","-preset","veryfast",
                 "-crf","24","-pix_fmt","yuv420p","-c:a","copy","-c:s","copy","-movflags","+faststart",work/"web.mp4")
-        _ffmpeg("-ss",min(.5,(entries[0]["end"]-1/fps)/2),"-i",work/"video.mp4","-frames:v","1",
+        _ffmpeg("-ss",_poster_time(work/"video.mp4",entries),"-i",work/"video.mp4","-frames:v","1",
                 "-q:v","2","-update","1",work/"poster.jpg")
         timeline = {"duration":frame_start/fps,"frames":frame_start,"fps":fps,"width":size[0],"height":size[1],
                     "voice":voice or "none","music":bool(music),"scenes":entries,"credits":credits}

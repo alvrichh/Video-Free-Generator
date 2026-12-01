@@ -80,7 +80,7 @@ if (form) {
 
   function busy(on) {
     generate.disabled = on;
-    generate.textContent = on ? 'Rodando…' : '¡Acción!';
+    generate.textContent = on ? 'Generando…' : 'Generar vídeo';
   }
 
   function reset() {
@@ -88,7 +88,7 @@ if (form) {
     shareFile = undefined;
     strip.hidden = true;
     result.classList.remove('done');
-    heading.textContent = 'En el laboratorio';
+    heading.textContent = 'Tu vídeo';
     player.removeAttribute('src');
     player.removeAttribute('poster');
     player.load();
@@ -141,13 +141,12 @@ if (form) {
     progress.hidden = true;
     busy(false);
     status.textContent = job.simplified
-      ? `${job.message} No entendí todo el texto, así que lo hice con estas palabras: ${job.simplified.split(', ').join(' · ')}.`
+      ? `${job.message} El texto se simplificó a estas palabras clave: ${job.simplified.split(', ').join(', ')}.`
       : job.message;
     player.poster = job.files['poster.jpg'];
     player.src = job.files['web.mp4'];
     strip.hidden = false;
     result.classList.add('done');
-    heading.textContent = '¡Corten!';
     download.href = job.files['web.mp4'];
     actions.hidden = false;
     showCredits(job.credits);

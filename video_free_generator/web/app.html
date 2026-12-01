@@ -19,8 +19,9 @@
 <main>
   <form id="create">
     <label for="prompt">¿Qué vídeo quieres?</label>
-    <textarea id="prompt" name="prompt" required maxlength="1200" rows="5" enterkeyhint="send"
+    <textarea id="prompt" name="prompt" required maxlength="1200" rows="5" enterkeyhint="send" aria-describedby="prompt-help"
               placeholder="Una panadería de barrio: el horno al amanecer, el pan saliendo y una clienta sonriendo. Termina con «Te esperamos»."></textarea>
+    <p class="hint" id="prompt-help">Describe las escenas en orden. Para una frase al final, escribe: Termina con «tu frase».</p>
     <fieldset class="formats">
       <legend>Formato</legend>
       <label><input type="radio" name="format" value="portrait" checked> Vertical</label>
@@ -43,7 +44,7 @@
 
   <section id="result" hidden aria-labelledby="result-title">
     <h2 id="result-title">Tu vídeo</h2>
-    <p id="status" role="status"></p>
+    <p class="status-line"><span id="status" role="status"></span> <span id="elapsed"></span></p>
     <progress id="progress" aria-label="Progreso del montaje"></progress>
     <video id="player" controls playsinline preload="metadata" hidden></video>
     <div class="actions" id="actions" hidden>

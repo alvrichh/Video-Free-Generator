@@ -67,6 +67,7 @@ const form = $('create');
 if (form) {
   const result = $('result');
   const status = $('status');
+  const elapsed = $('elapsed');
   const progress = $('progress');
   const player = $('player');
   const actions = $('actions');
@@ -76,6 +77,17 @@ if (form) {
   let timer;
   let shareFile;
 
+  // The status line is read aloud on every change, so it only gets real news;
+  // the running clock sits next to it, outside the live region.
+  function say(text) {
+    if (status.textContent !== text) status.textContent = text;
+  }
+
+  function clock(seconds) {
+    elapsed.textContent = seconds === undefined
+      ? '' : `(${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')})`;
+  }
+
   function busy(on) {
     generate.disabled = on;
     generate.textContent = on ? 'Generando…' : 'Generar vídeo';
@@ -84,6 +96,7 @@ if (form) {
   function reset() {
     clearTimeout(timer);
     shareFile = undefined;
+    clock();
     player.hidden = true;
     player.removeAttribute('src');
     player.removeAttribute('poster');
@@ -136,9 +149,10 @@ if (form) {
   function finished(job) {
     progress.hidden = true;
     busy(false);
-    status.textContent = job.simplified
+    clock();
+    say(job.simplified
       ? `${job.message} No entendí todo el texto, así que lo hice con estas palabras: ${job.simplified.split(', ').join(' · ')}.`
-      : job.message;
+      : job.message);
     player.poster = job.files['poster.jpg'];
     player.src = job.files['web.mp4'];
     player.hidden = false;
@@ -157,7 +171,8 @@ if (form) {
         remember(null);
         progress.hidden = true;
         busy(false);
-        status.textContent = job.error || 'No se encontró el vídeo.';
+        clock();
+        say(job.error || 'No se encontró el vídeo.');
         return;
       }
       if (job.state === 'done') { finished(job); return; }
@@ -165,13 +180,14 @@ if (form) {
         remember(null);
         progress.hidden = true;
         busy(false);
-        status.textContent = job.message;
+        clock();
+        say(job.message);
         return;
       }
-      const seconds = Math.round((Date.now() - started) / 1000);
-      status.textContent = `${job.message} (${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')})`;
+      say(job.message);
+      clock(Math.round((Date.now() - started) / 1000));
     } catch {
-      status.textContent = 'Sin conexión. Reintentando…';
+      say('Sin conexión. Reintentando…');
     }
     timer = setTimeout(() => poll(jobId, started), 2500);
   }
@@ -181,7 +197,7 @@ if (form) {
     result.hidden = false;
     progress.hidden = false;
     busy(true);
-    status.textContent = 'Enviando…';
+    say('Enviando…');
     poll(jobId, Date.now());
   }
 
@@ -193,7 +209,7 @@ if (form) {
     result.hidden = false;
     progress.hidden = false;
     busy(true);
-    status.textContent = 'Enviando…';
+    say('Enviando…');
     try {
       const response = await fetch('/api/videos', {
         method: 'POST',
@@ -216,7 +232,7 @@ if (form) {
     } catch (error) {
       progress.hidden = true;
       busy(false);
-      status.textContent = error.message || 'No se pudo empezar el vídeo.';
+      say(error.message || 'No se pudo empezar el vídeo.');
     }
   });
 
@@ -225,7 +241,7 @@ if (form) {
     try {
       await navigator.share({ files: [shareFile], title: 'Vídeo' });
     } catch (error) {
-      if (error.name !== 'AbortError') status.textContent = 'No se pudo compartir. Usa Descargar.';
+      if (error.name !== 'AbortError') say('No se pudo compartir. Usa Descargar.');
     }
   });
 

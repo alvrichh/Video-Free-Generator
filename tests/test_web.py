@@ -123,6 +123,10 @@ class WebRoundTripTests(unittest.IsolatedAsyncioTestCase):
         self.assert_secret_free(ok)
         app_page = await self.client.get("/")
         self.assertIn('id="create"', app_page.text)
+        # The clock stays outside the live region so screen readers only hear real changes.
+        self.assertIn('<span id="status" role="status"></span> <span id="elapsed"></span>', app_page.text)
+        self.assertIn('aria-describedby="prompt-help"', app_page.text)
+        self.assertIn('id="prompt-help"', app_page.text)
         out = await self.client.post("/logout")
         self.assertEqual(out.status_code, 303)
         self.assertIn('autocomplete="current-password"', (await self.client.get("/")).text)

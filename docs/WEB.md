@@ -2,7 +2,7 @@
 
 El servidor alojado puede mostrar una página propia, protegida con contraseña. Escribes una idea, eliges formato y duración y pulsas **Generar vídeo**. Al terminar puedes ver el vídeo, descargarlo o compartirlo directamente en WhatsApp o Instagram. La página se puede añadir a la pantalla de inicio del móvil y abrirse como una app.
 
-La web usa el mismo servidor y la misma cola que el plugin de ChatGPT ([docs/CHATGPT.md](CHATGPT.md)). Sólo se activa si defines `VFG_WEB_PASSWORD`. Sin esa variable, el servidor funciona igual que antes y la página de conexión sigue en `/`. Con la web activa, esa página pasa a `/connect`. En `/` aparece una página de presentación con el botón **Entrar**, y el inicio de sesión está en `/login`.
+La web usa el mismo servidor y la misma cola que el plugin de ChatGPT ([docs/CHATGPT.md](CHATGPT.md)). Sólo se activa si defines `VFG_WEB_PASSWORD`. Sin esa variable, el servidor funciona igual que antes y la página de conexión sigue en `/`. Con la web activa, esa página pasa a `/connect`.
 
 ## Secretos
 

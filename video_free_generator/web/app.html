@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1f1a17">
+<meta name="theme-color" content="#204d39">
 <title>Video Free Generator</title>
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -17,45 +17,37 @@
   <form method="post" action="/logout"><button type="submit" class="ghost">Salir</button></form>
 </header>
 <main>
-  <h1 class="title">Nuevo vídeo</h1>
-  <form id="create" class="card">
-    <div class="field">
-      <label for="prompt">Describe el vídeo</label>
-      <textarea id="prompt" name="prompt" required maxlength="1200" rows="5" enterkeyhint="send"
-                aria-describedby="prompt-help"
-                placeholder="Una panadería de barrio al amanecer: el horno, el pan recién hecho y una clienta sonriendo. Termina con «Te esperamos»."></textarea>
-      <p class="help" id="prompt-help">Qué se ve, en qué orden y, entre comillas, la frase final.</p>
-    </div>
-
-    <fieldset class="segmented">
+  <form id="create">
+    <label for="prompt">¿Qué vídeo quieres?</label>
+    <textarea id="prompt" name="prompt" required maxlength="1200" rows="5" enterkeyhint="send"
+              placeholder="Una panadería de barrio: el horno al amanecer, el pan saliendo y una clienta sonriendo. Termina con «Te esperamos»."></textarea>
+    <fieldset class="formats">
       <legend>Formato</legend>
-      <label><input type="radio" name="format" value="portrait" checked><span>Vertical</span></label>
-      <label><input type="radio" name="format" value="landscape"><span>Horizontal</span></label>
-      <label><input type="radio" name="format" value="square"><span>Cuadrado</span></label>
+      <label><input type="radio" name="format" value="portrait" checked> Vertical</label>
+      <label><input type="radio" name="format" value="landscape"> Horizontal</label>
+      <label><input type="radio" name="format" value="square"> Cuadrado</label>
     </fieldset>
-
-    <fieldset class="segmented">
-      <legend>Duración</legend>
-      <label><input type="radio" name="duration" value="10"><span>10 s</span></label>
-      <label><input type="radio" name="duration" value="15" checked><span>15 s</span></label>
-      <label><input type="radio" name="duration" value="20"><span>20 s</span></label>
-      <label><input type="radio" name="duration" value="30"><span>30 s</span></label>
-    </fieldset>
-
-    <label class="check"><input type="checkbox" id="music" name="music" checked> Incluir música</label>
-
-    <button type="submit" id="generate" class="primary wide">Generar vídeo</button>
+    <div class="row">
+      <label for="duration">Duración
+        <select id="duration" name="duration">
+          <option value="10">10 segundos</option>
+          <option value="15" selected>15 segundos</option>
+          <option value="20">20 segundos</option>
+          <option value="30">30 segundos</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="music" name="music" checked> Música</label>
+    </div>
+    <button type="submit" id="generate">Generar vídeo</button>
   </form>
 
-  <section id="result" class="card" hidden aria-labelledby="result-title">
+  <section id="result" hidden aria-labelledby="result-title">
     <h2 id="result-title">Tu vídeo</h2>
     <p id="status" role="status"></p>
-    <progress id="progress" aria-label="Progreso"></progress>
-    <div class="player" id="strip" hidden>
-      <video id="player" controls playsinline preload="metadata"></video>
-    </div>
+    <progress id="progress" aria-label="Progreso del montaje"></progress>
+    <video id="player" controls playsinline preload="metadata" hidden></video>
     <div class="actions" id="actions" hidden>
-      <button type="button" id="share" class="primary" hidden>Compartir</button>
+      <button type="button" id="share" hidden>Compartir</button>
       <a class="button secondary" id="download" download="video.mp4">Descargar</a>
       <button type="button" class="ghost" id="again">Hacer otro</button>
     </div>
@@ -69,6 +61,6 @@
   <p class="install"><button type="button" class="ghost" id="install" hidden>Instalar en el móvil</button>
     <span id="install-status" role="status"></span></p>
 </main>
-<footer><span>Video Free Generator</span><span><a href="/connect">Conectar con ChatGPT</a> · <a href="https://github.com/alvrichh/Video-Free-Generator" rel="noopener noreferrer" target="_blank">GitHub</a></span></footer>
+<footer><a href="/connect">Conectar con ChatGPT</a> · <a href="https://github.com/alvrichh/Video-Free-Generator" rel="noopener noreferrer" target="_blank">GitHub</a></footer>
 </body>
 </html>

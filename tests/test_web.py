@@ -107,11 +107,7 @@ class WebRoundTripTests(unittest.IsolatedAsyncioTestCase):
         return response
 
     async def test_login_page_wrong_password_and_cookie_flags(self):
-        landing = await self.client.get("/")
-        self.assertEqual(landing.status_code, 200)
-        self.assertIn('href="/login"', landing.text)
-        self.assertNotIn('id="create"', landing.text)
-        page = await self.client.get("/login")
+        page = await self.client.get("/")
         self.assertEqual(page.status_code, 200)
         self.assertIn('autocomplete="current-password"', page.text)
         self.assertIn("script-src 'self'", page.headers["content-security-policy"])
@@ -127,11 +123,9 @@ class WebRoundTripTests(unittest.IsolatedAsyncioTestCase):
         self.assert_secret_free(ok)
         app_page = await self.client.get("/")
         self.assertIn('id="create"', app_page.text)
-        again = await self.client.get("/login")
-        self.assertEqual((again.status_code, again.headers["location"]), (303, "/"))
         out = await self.client.post("/logout")
         self.assertEqual(out.status_code, 303)
-        self.assertIn('href="/login"', (await self.client.get("/")).text)
+        self.assertIn('autocomplete="current-password"', (await self.client.get("/")).text)
 
     async def test_repeated_wrong_passwords_are_slowed_down(self):
         for _ in range(CLIENT_FAILURES):
@@ -199,7 +193,7 @@ class WebRoundTripTests(unittest.IsolatedAsyncioTestCase):
         manifest = await self.client.get("/manifest.webmanifest")
         self.assertEqual(manifest.headers["content-type"], "application/manifest+json")
         self.assertEqual(manifest.json()["id"], "/")
-        for path in ("/app.js", "/app.css", "/icon-192.png", "/icon-512.png", "/logo.svg", "/sample.jpg"):
+        for path in ("/app.js", "/app.css", "/icon-192.png", "/icon-512.png", "/logo.svg"):
             self.assertEqual((await self.client.get(path)).status_code, 200, path)
         connect = await self.client.get("/connect")
         self.assertIn("VFG_MCP_KEY", connect.text)

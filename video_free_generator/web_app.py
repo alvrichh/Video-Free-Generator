@@ -47,7 +47,7 @@ PAGE_HEADERS = {**NO_STORE, "Referrer-Policy": "same-origin", "Content-Security-
 )}
 STATE_TEXT = {
     "queued": "En cola. Empieza en cuanto termine el vídeo anterior.",
-    "running": "Generando: buscando planos, música y subtítulos.",
+    "running": "Montando el vídeo: buscando planos, música y subtítulos.",
     "done": "Tu vídeo está listo.",
     "error": "No se pudo terminar el vídeo, ni siquiera con una versión simplificada. Vuelve a intentarlo en un minuto.",
 }
@@ -190,13 +190,8 @@ def web_routes(jobs, origin, password):
 
     async def index(request):
         if not signed_in(request):
-            return HTMLResponse(_page("landing.html"), headers=PAGE_HEADERS)
+            return login_page()
         return HTMLResponse(_page("app.html"), headers=PAGE_HEADERS)
-
-    async def login_form(request):
-        if signed_in(request):
-            return RedirectResponse("/", status_code=303, headers=NO_STORE)
-        return login_page()
 
     async def login(request):
         if not same_origin(request):
@@ -277,7 +272,7 @@ def web_routes(jobs, origin, password):
         body = {
             "id": "/", "name": "Video Free Generator", "short_name": "Vídeos", "lang": "es",
             "start_url": "/", "scope": "/", "display": "standalone",
-            "background_color": "#faf7f2", "theme_color": "#1f1a17",
+            "background_color": "#f6f5f0", "theme_color": "#204d39",
             "description": "Escribe una idea y recibe un vídeo corto con música y subtítulos.",
             "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
                       {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}],
@@ -292,23 +287,17 @@ def web_routes(jobs, origin, password):
                 headers={"Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff"})
         return serve
 
-    async def sample(request):
-        return FileResponse(Path(__file__).with_name("sample.jpg"), media_type="image/jpeg",
-                            headers={"Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff"})
-
     async def logo(request):
         return FileResponse(Path(__file__).with_name("logo.svg"), media_type="image/svg+xml",
                             headers={"Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff"})
 
     return [
         Route("/", index),
-        Route("/login", login_form, methods=["GET"]),
         Route("/login", login, methods=["POST"]),
         Route("/logout", logout, methods=["POST"]),
         Route("/api/videos", create, methods=["POST"]),
         Route("/api/videos/{job_id}", status),
         Route("/manifest.webmanifest", manifest),
         Route("/logo.svg", logo),
-        Route("/sample.jpg", sample),
         *(Route("/" + name, static(name)) for name in STATIC),
     ]

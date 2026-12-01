@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1f1a17">
+<meta name="theme-color" content="#204d39">
 <title>Entrar · Video Free Generator</title>
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -13,23 +13,20 @@
 </head>
 <body class="login">
 <main>
-  <section class="panel" aria-labelledby="title">
-    <a href="/" class="back">← Inicio</a>
-    <img class="mark" src="/logo.svg" width="56" height="56" alt="">
-    <h1 id="title">Entrar</h1>
-    <p class="lede">Introduce la contraseña de acceso.</p>
-    {{error}}
-    <form method="post" action="/login">
-      <input type="text" name="username" value="video-free-generator" autocomplete="username" hidden>
-      <label for="current-password">Contraseña</label>
-      <div class="password">
-        <input type="password" id="current-password" name="password" autocomplete="current-password"
-               required enterkeyhint="done" spellcheck="false">
-        <button type="button" class="ghost" id="reveal" aria-pressed="false" aria-controls="current-password">Mostrar</button>
-      </div>
-      <button type="submit" class="primary">Entrar</button>
-    </form>
-  </section>
+  <img class="mark" src="/logo.svg" width="72" height="72" alt="">
+  <h1>Video Free Generator</h1>
+  <p class="lede">Escribe una idea y recibe un vídeo corto con música y subtítulos.</p>
+  {{error}}
+  <form method="post" action="/login">
+    <input type="text" name="username" value="video-free-generator" autocomplete="username" hidden>
+    <label for="current-password">Contraseña</label>
+    <div class="password">
+      <input type="password" id="current-password" name="password" autocomplete="current-password"
+             required enterkeyhint="done" spellcheck="false">
+      <button type="button" class="ghost" id="reveal" aria-pressed="false" aria-controls="current-password">Mostrar</button>
+    </div>
+    <button type="submit">Entrar</button>
+  </form>
 </main>
 </body>
 </html>

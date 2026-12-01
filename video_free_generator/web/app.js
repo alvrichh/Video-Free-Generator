@@ -69,8 +69,6 @@ if (form) {
   const status = $('status');
   const progress = $('progress');
   const player = $('player');
-  const strip = $('strip');
-  const heading = $('result-title');
   const actions = $('actions');
   const share = $('share');
   const download = $('download');
@@ -86,9 +84,7 @@ if (form) {
   function reset() {
     clearTimeout(timer);
     shareFile = undefined;
-    strip.hidden = true;
-    result.classList.remove('done');
-    heading.textContent = 'Tu vídeo';
+    player.hidden = true;
     player.removeAttribute('src');
     player.removeAttribute('poster');
     player.load();
@@ -141,12 +137,11 @@ if (form) {
     progress.hidden = true;
     busy(false);
     status.textContent = job.simplified
-      ? `${job.message} El texto se simplificó a estas palabras clave: ${job.simplified.split(', ').join(', ')}.`
+      ? `${job.message} No entendí todo el texto, así que lo hice con estas palabras: ${job.simplified.split(', ').join(' · ')}.`
       : job.message;
     player.poster = job.files['poster.jpg'];
     player.src = job.files['web.mp4'];
-    strip.hidden = false;
-    result.classList.add('done');
+    player.hidden = false;
     download.href = job.files['web.mp4'];
     actions.hidden = false;
     showCredits(job.credits);

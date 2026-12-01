@@ -3,64 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#204d39">
+<meta name="theme-color" content="#2a1b12">
 <title>Video Free Generator</title>
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/app.css">
 <script type="module" src="/app.js"></script>
 </head>
 <body>
 <header>
-  <span class="brand"><img src="/logo.svg" width="36" height="36" alt="">Video Free Generator</span>
-  <form method="post" action="/logout"><button type="submit" class="ghost">Salir</button></form>
+  <span class="brand"><img src="/logo.svg" width="40" height="40" alt="">Video Free <em>Generator</em></span>
+  <form method="post" action="/logout"><button type="submit" class="ghost mono">Salir</button></form>
 </header>
 <main>
-  <form id="create">
-    <label for="prompt">¿Qué vídeo quieres?</label>
-    <textarea id="prompt" name="prompt" required maxlength="1200" rows="5" enterkeyhint="send"
-              placeholder="Una panadería de barrio: el horno al amanecer, el pan saliendo y una clienta sonriendo. Termina con «Te esperamos»."></textarea>
-    <fieldset class="formats">
+  <h1 class="hero">¿Qué rodamos <em>hoy?</em></h1>
+  <p class="lede">Tú escribes la escena. Nosotros ponemos los planos, la música y los títulos.</p>
+
+  <form id="create" class="script">
+    <label for="prompt"><span class="slug">Esc. 1</span> El guion</label>
+    <textarea id="prompt" name="prompt" required maxlength="1200" rows="6" enterkeyhint="send"
+              placeholder="Panadería de barrio, al amanecer. Se abre el horno, sale el pan y una clienta sonríe. Termina con «Te esperamos»."></textarea>
+
+    <fieldset class="chips formats">
       <legend>Formato</legend>
-      <label><input type="radio" name="format" value="portrait" checked> Vertical</label>
-      <label><input type="radio" name="format" value="landscape"> Horizontal</label>
-      <label><input type="radio" name="format" value="square"> Cuadrado</label>
+      <label><input type="radio" name="format" value="portrait" checked><span class="frame tall" aria-hidden="true"></span>Vertical</label>
+      <label><input type="radio" name="format" value="landscape"><span class="frame wide" aria-hidden="true"></span>Horizontal</label>
+      <label><input type="radio" name="format" value="square"><span class="frame box" aria-hidden="true"></span>Cuadrado</label>
     </fieldset>
-    <div class="row">
-      <label for="duration">Duración
-        <select id="duration" name="duration">
-          <option value="10">10 segundos</option>
-          <option value="15" selected>15 segundos</option>
-          <option value="20">20 segundos</option>
-          <option value="30">30 segundos</option>
-        </select>
-      </label>
-      <label class="check"><input type="checkbox" id="music" name="music" checked> Música</label>
-    </div>
-    <button type="submit" id="generate">Generar vídeo</button>
+
+    <fieldset class="chips durations">
+      <legend>Duración</legend>
+      <label><input type="radio" name="duration" value="10">10 s</label>
+      <label><input type="radio" name="duration" value="15" checked>15 s</label>
+      <label><input type="radio" name="duration" value="20">20 s</label>
+      <label><input type="radio" name="duration" value="30">30 s</label>
+    </fieldset>
+
+    <label class="switch"><input type="checkbox" id="music" name="music" role="switch" checked><span aria-hidden="true"></span>Con música</label>
+
+    <button type="submit" id="generate" class="action big">¡Acción!</button>
   </form>
 
   <section id="result" hidden aria-labelledby="result-title">
-    <h2 id="result-title">Tu vídeo</h2>
+    <h2 id="result-title">En el laboratorio</h2>
+    <div class="leader" id="progress" aria-hidden="true">
+      <svg viewBox="0 0 120 120" width="120" height="120">
+        <circle cx="60" cy="60" r="54" class="ring"/>
+        <circle cx="60" cy="60" r="44" class="ring thin"/>
+        <path d="M60 4v112M4 60h112" class="cross"/>
+        <path d="M60 60 60 6A54 54 0 0 1 114 60z" class="sweep"/>
+      </svg>
+      <span class="count"><b>3</b><b>2</b><b>1</b></span>
+    </div>
     <p id="status" role="status"></p>
-    <progress id="progress" aria-label="Progreso del montaje"></progress>
-    <video id="player" controls playsinline preload="metadata" hidden></video>
+    <div class="filmstrip" id="strip" hidden>
+      <video id="player" controls playsinline preload="metadata"></video>
+    </div>
     <div class="actions" id="actions" hidden>
-      <button type="button" id="share" hidden>Compartir</button>
+      <button type="button" id="share" class="action" hidden>Compartir</button>
       <a class="button secondary" id="download" download="video.mp4">Descargar</a>
-      <button type="button" class="ghost" id="again">Hacer otro</button>
+      <button type="button" class="ghost mono" id="again">Rodar otro</button>
     </div>
     <details id="credits" hidden>
-      <summary>Créditos de las imágenes</summary>
+      <summary>Créditos</summary>
       <ul id="credit-list"></ul>
       <p id="pexels" hidden><a href="https://www.pexels.com" rel="noopener noreferrer" target="_blank">Vídeos de Pexels</a></p>
     </details>
   </section>
 
-  <p class="install"><button type="button" class="ghost" id="install" hidden>Instalar en el móvil</button>
+  <p class="install"><button type="button" class="ghost mono" id="install" hidden>Instalar en el móvil</button>
     <span id="install-status" role="status"></span></p>
 </main>
-<footer><a href="/connect">Conectar con ChatGPT</a> · <a href="https://github.com/alvrichh/Video-Free-Generator" rel="noopener noreferrer" target="_blank">GitHub</a></footer>
+<footer class="mono"><a href="/connect">Conectar con ChatGPT</a> · <a href="https://github.com/alvrichh/Video-Free-Generator" rel="noopener noreferrer" target="_blank">GitHub</a></footer>
 </body>
 </html>

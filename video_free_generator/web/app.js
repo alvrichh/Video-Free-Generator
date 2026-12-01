@@ -69,6 +69,8 @@ if (form) {
   const status = $('status');
   const progress = $('progress');
   const player = $('player');
+  const strip = $('strip');
+  const heading = $('result-title');
   const actions = $('actions');
   const share = $('share');
   const download = $('download');
@@ -78,13 +80,15 @@ if (form) {
 
   function busy(on) {
     generate.disabled = on;
-    generate.textContent = on ? 'Generando…' : 'Generar vídeo';
+    generate.textContent = on ? 'Rodando…' : '¡Acción!';
   }
 
   function reset() {
     clearTimeout(timer);
     shareFile = undefined;
-    player.hidden = true;
+    strip.hidden = true;
+    result.classList.remove('done');
+    heading.textContent = 'En el laboratorio';
     player.removeAttribute('src');
     player.removeAttribute('poster');
     player.load();
@@ -141,7 +145,9 @@ if (form) {
       : job.message;
     player.poster = job.files['poster.jpg'];
     player.src = job.files['web.mp4'];
-    player.hidden = false;
+    strip.hidden = false;
+    result.classList.add('done');
+    heading.textContent = '¡Corten!';
     download.href = job.files['web.mp4'];
     actions.hidden = false;
     showCredits(job.credits);

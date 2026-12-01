@@ -111,6 +111,7 @@ class WebRoundTripTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(page.status_code, 200)
         self.assertIn('autocomplete="current-password"', page.text)
         self.assertIn("script-src 'self'", page.headers["content-security-policy"])
+        self.assertIn("font-src 'self'", page.headers["content-security-policy"])
         self.assertEqual(page.headers["referrer-policy"], "same-origin")
         wrong = await self.client.post("/login", data={"password": "nope"})
         self.assertEqual(wrong.status_code, 401)
@@ -193,7 +194,8 @@ class WebRoundTripTests(unittest.IsolatedAsyncioTestCase):
         manifest = await self.client.get("/manifest.webmanifest")
         self.assertEqual(manifest.headers["content-type"], "application/manifest+json")
         self.assertEqual(manifest.json()["id"], "/")
-        for path in ("/app.js", "/app.css", "/icon-192.png", "/icon-512.png", "/logo.svg"):
+        for path in ("/app.js", "/app.css", "/icon-192.png", "/icon-512.png", "/logo.svg", "/grain.svg",
+                     "/fonts/fraunces.woff2", "/fonts/courier-prime.woff2"):
             self.assertEqual((await self.client.get(path)).status_code, 200, path)
         connect = await self.client.get("/connect")
         self.assertIn("VFG_MCP_KEY", connect.text)

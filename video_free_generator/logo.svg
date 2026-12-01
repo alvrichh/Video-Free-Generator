@@ -1,11 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="name">
   <title id="name">Video Free Generator</title>
-  <defs><clipPath id="arm"><rect x="12" y="20" width="40" height="7" rx="2"/></clipPath></defs>
-  <rect width="64" height="64" rx="15" fill="#204d39"/>
-  <g transform="rotate(-14 13 27)">
-    <rect x="12" y="20" width="40" height="7" rx="2" fill="#d4fc86"/>
-    <path d="M19 20h6l-4 7h-6zm10 0h6l-4 7h-6zm10 0h6l-4 7h-6zm10 0h6l-4 7h-6z" fill="#17201d" clip-path="url(#arm)"/>
+  <!-- A 70s set: cream cabinet, sunset on screen, three stripes, play button. -->
+  <defs><clipPath id="screen"><rect x="13" y="20" width="38" height="27" rx="7"/></clipPath></defs>
+  <rect width="64" height="64" rx="15" fill="#2a1b12"/>
+  <path d="M32 15 24.5 7.5M32 15l7.5-7.5" stroke="#f2e6cf" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="32" cy="15" r="2.6" fill="#c8442b"/>
+  <rect x="8" y="15" width="48" height="37" rx="11" fill="#f2e6cf"/>
+  <g clip-path="url(#screen)">
+    <rect x="13" y="20" width="38" height="27" fill="#e9b85a"/>
+    <circle cx="32" cy="37" r="10.5" fill="#f8dc8f"/>
+    <rect x="13" y="36" width="38" height="3.8" fill="#c8442b"/>
+    <rect x="13" y="39.8" width="38" height="3.6" fill="#e3a336"/>
+    <rect x="13" y="43.4" width="38" height="3.6" fill="#2f6f68"/>
   </g>
-  <rect x="12" y="29" width="40" height="23" rx="4" fill="#d4fc86"/>
-  <path d="M28 34.5 38.5 40.5 28 46.5z" fill="#17201d" stroke="#17201d" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M28.6 24.6 37.8 30 28.6 35.4z" fill="#2a1b12" stroke="#2a1b12" stroke-width="1.4" stroke-linejoin="round"/>
+  <rect x="20.5" y="52" width="4.5" height="5" rx="1.2" fill="#f2e6cf"/><rect x="39" y="52" width="4.5" height="5" rx="1.2" fill="#f2e6cf"/>
 </svg>

@@ -1,4 +1,4 @@
-<img src="video_free_generator/logo.svg" alt="Claqueta de Video Free Generator" width="72" height="72">
+<img src="video_free_generator/logo.svg" alt="Televisor retro con una puesta de sol, logo de Video Free Generator" width="72" height="72">
 
 # Video Free Generator
 

@@ -3,30 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#204d39">
-<title>Entrar · Video Free Generator</title>
+<meta name="theme-color" content="#2a1b12">
+<title>Taquilla · Video Free Generator</title>
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/app.css">
 <script type="module" src="/app.js"></script>
 </head>
 <body class="login">
 <main>
-  <img class="mark" src="/logo.svg" width="72" height="72" alt="">
-  <h1>Video Free Generator</h1>
-  <p class="lede">Escribe una idea y recibe un vídeo corto con música y subtítulos.</p>
-  {{error}}
-  <form method="post" action="/login">
-    <input type="text" name="username" value="video-free-generator" autocomplete="username" hidden>
-    <label for="current-password">Contraseña</label>
-    <div class="password">
-      <input type="password" id="current-password" name="password" autocomplete="current-password"
-             required enterkeyhint="done" spellcheck="false">
-      <button type="button" class="ghost" id="reveal" aria-pressed="false" aria-controls="current-password">Mostrar</button>
-    </div>
-    <button type="submit">Entrar</button>
-  </form>
+  <section class="ticket" aria-labelledby="title">
+    <p class="kicker">Sesión privada · una entrada</p>
+    <img class="mark" src="/logo.svg" width="84" height="84" alt="">
+    <h1 id="title">Video Free<br>Generator</h1>
+    <div class="stripes" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p class="lede">Escribe una escena y sal con un vídeo corto, con música y subtítulos.</p>
+    {{error}}
+    <form method="post" action="/login">
+      <input type="text" name="username" value="video-free-generator" autocomplete="username" hidden>
+      <label for="current-password">Contraseña</label>
+      <div class="password">
+        <input type="password" id="current-password" name="password" autocomplete="current-password"
+               required enterkeyhint="done" spellcheck="false">
+        <button type="button" class="ghost" id="reveal" aria-pressed="false" aria-controls="current-password">Mostrar</button>
+      </div>
+      <button type="submit" class="action">Entrar a la sala</button>
+    </form>
+    <p class="stub" aria-hidden="true">Nº 0001 · Fila 7 · Butaca 12</p>
+  </section>
 </main>
 </body>
 </html>

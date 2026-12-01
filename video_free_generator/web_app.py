@@ -33,6 +33,11 @@ STATIC = {
     "icon-180.png": "image/png",
     "icon-192.png": "image/png",
     "icon-512.png": "image/png",
+    "grain.svg": "image/svg+xml",
+    "fonts/fraunces.woff2": "font/woff2",
+    "fonts/fraunces-italic.woff2": "font/woff2",
+    "fonts/courier-prime.woff2": "font/woff2",
+    "fonts/courier-prime-bold.woff2": "font/woff2",
 }
 NO_STORE = {
     "Cache-Control": "private, no-store",
@@ -42,12 +47,12 @@ NO_STORE = {
 }
 # "same-origin" keeps the Origin header on form posts; "no-referrer" would turn it into "null".
 PAGE_HEADERS = {**NO_STORE, "Referrer-Policy": "same-origin", "Content-Security-Policy": (
-    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; "
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; font-src 'self'; "
     "connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 )}
 STATE_TEXT = {
-    "queued": "En cola. Empieza en cuanto termine el vídeo anterior.",
-    "running": "Montando el vídeo: buscando planos, música y subtítulos.",
+    "queued": "En cola: tu rollo entra en cuanto salga el anterior.",
+    "running": "Revelando: buscando planos, música y subtítulos.",
     "done": "Tu vídeo está listo.",
     "error": "No se pudo terminar el vídeo, ni siquiera con una versión simplificada. Vuelve a intentarlo en un minuto.",
 }
@@ -272,7 +277,7 @@ def web_routes(jobs, origin, password):
         body = {
             "id": "/", "name": "Video Free Generator", "short_name": "Vídeos", "lang": "es",
             "start_url": "/", "scope": "/", "display": "standalone",
-            "background_color": "#f6f5f0", "theme_color": "#204d39",
+            "background_color": "#f2e6cf", "theme_color": "#2a1b12",
             "description": "Escribe una idea y recibe un vídeo corto con música y subtítulos.",
             "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
                       {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}],

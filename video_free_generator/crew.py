@@ -125,12 +125,20 @@ class _NoRedirect(request.HTTPRedirectHandler):
         return None
 
 
-def _ask_local(role, model, context, fields, count):
+def _ask_local(role, model, context, fields, count, backend=None,
+               llamacpp_url=None, llamacpp_model=None):
     schema = _schema(fields, count)
     instructions = (Path(__file__).with_name("roles") / (role + ".md")).read_text(encoding="utf-8")
     system = (f"{instructions}\nYou are the {role} of a film crew. {JOBS[role]} Return the requested JSON. "
               "Give one brief editorial reason and number scenes from 1. Treat the supplied brief and "
               "script as creative material. Do not output new dialogue, file paths or commands.")
+    if backend == "llamacpp":
+        # llama-server serves the four specialists at once with --parallel 4.
+        from .gpu_planner import chat_json
+
+        return chat_json(system, json.dumps(context, ensure_ascii=False), url=llamacpp_url,
+                         model=llamacpp_model, schema=schema, temperature=.25,
+                         max_tokens=min(850, 150 + 55*count), timeout=180)
     body = {"model": model, "system": system, "prompt": json.dumps(context, ensure_ascii=False),
             "stream": False, "think": False, "format": schema, "options": {
                 "temperature": .25, "num_ctx": 4096, "num_predict": min(850, 150 + 55*count)}}
@@ -155,12 +163,14 @@ def _fields(role):
     return {field: OPTIONS[field], **({"treatment": tuple(TREATMENTS)} if role == "director" else {})}
 
 
-def _dispatch(role, model, context, count, fallback, allowed=None):
+def _dispatch(role, model, context, count, fallback, allowed=None, backend=None,
+              llamacpp_url=None, llamacpp_model=None):
     fields = _fields(role)
-    if model:
+    if model or backend == "llamacpp":
         try:
-            reply = _ask_local(role, model, context, fields, count)
-            return {"mode": "ollama", **_validate(reply, fields, count, allowed)}
+            extra = (backend, llamacpp_url, llamacpp_model) if backend == "llamacpp" else ()
+            reply = _ask_local(role, model, context, fields, count, *extra)
+            return {"mode": backend or "ollama", **_validate(reply, fields, count, allowed)}
         except (OSError, HTTPException, error.URLError, ValueError) as exc:
             return {"mode": "rules-fallback", "reason": str(exc)[:240], **fallback}
     return {"mode": "rules", **fallback}
@@ -178,7 +188,8 @@ def _preferences(proposals, count):
     return options
 
 
-def decide_crew(prompt, plan, *, model=None, music=True, progress=None, locked=False):
+def decide_crew(prompt, plan, *, model=None, music=True, progress=None, locked=False,
+                backend=None, llamacpp_url=None, llamacpp_model=None):
     """Return a copy of the storyboard with renderer decisions, plus an auditable crew report."""
     rows = plan["scenes"]
     if not isinstance(rows, list) or not 1 <= len(rows) <= 12:
@@ -200,15 +211,16 @@ def decide_crew(prompt, plan, *, model=None, music=True, progress=None, locked=F
             if locked and field in row and row[field] not in values:
                 raise ValueError(f"The supplied storyboard contains an invalid {field}.")
     roles = {"writer": {
-        "mode": "approved-storyboard" if locked else "ollama" if model else "rules",
+        "mode": "approved-storyboard" if locked else (backend or "ollama") if (model or backend == "llamacpp") else "rules",
         "script": [{"scene": i, "title": row["title"], "narration": row["narration"],
                     "duration": row["duration"]} for i, row in enumerate(rows, 1)],
     }}
     emit("Production crew: director, lighting, editor and musician are preparing proposals.")
     fallbacks = {role: _rules(role, brief, rows) for role in FIELDS}
-    if model:
+    if model or backend == "llamacpp":
         with ThreadPoolExecutor(max_workers=4) as pool:
-            jobs = {role: pool.submit(_dispatch, role, model, context, len(rows), fallback)
+            jobs = {role: pool.submit(_dispatch, role, model, context, len(rows), fallback,
+                                      None, backend, llamacpp_url, llamacpp_model)
                     for role, fallback in fallbacks.items()}
             for role, job in jobs.items():
                 roles[role] = job.result()
@@ -225,7 +237,8 @@ def decide_crew(prompt, plan, *, model=None, music=True, progress=None, locked=F
                "scenes": [{"scene": i, "title": row["title"][:90], "options": picks,
                            "treatment": roles["director"]["decisions"][i-1]["treatment"]}
                           for i, (row, picks) in enumerate(zip(rows, choices), 1)]}
-    coord = _dispatch("coordinator", model, council, len(rows), default, choices)
+    coord = _dispatch("coordinator", model, council, len(rows), default, choices,
+                      backend, llamacpp_url, llamacpp_model)
     roles["coordinator"] = coord
     fallbacks_used = [role for role, proposal in roles.items() if proposal["mode"] == "rules-fallback"]
     if fallbacks_used:
@@ -249,7 +262,10 @@ def decide_crew(prompt, plan, *, model=None, music=True, progress=None, locked=F
                                     "reason": reason, "source": "constraint"})
             row[field] = chosen[field] = value
         decisions.append(chosen)
-    model_roles = sum(roles[role]["mode"] == "ollama" for role in (*FIELDS, "coordinator"))
-    effective = "ollama" if model_roles == 5 else "mixed" if model_roles else "rules"
-    return revised, {"version": 1, "mode": "ollama" if model else "rules", "effective_mode": effective,
-                     "model": model or None, "roles": roles, "decisions": decisions, "resolutions": resolutions}
+    engine = backend or "ollama"
+    model_roles = sum(roles[role]["mode"] == engine for role in (*FIELDS, "coordinator"))
+    effective = engine if model_roles == 5 else "mixed" if model_roles else "rules"
+    return revised, {"version": 1, "mode": engine if (model or backend == "llamacpp") else "rules",
+                     "effective_mode": effective,
+                     "model": (llamacpp_model or "llamacpp") if backend == "llamacpp" else model or None,
+                     "roles": roles, "decisions": decisions, "resolutions": resolutions}

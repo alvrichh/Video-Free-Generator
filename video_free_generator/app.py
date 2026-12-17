@@ -49,18 +49,31 @@ def from_storyboard(path, duration=None):
     return {'version':1, 'scenes':scenes}
 
 
-def direct_video(prompt='', *, storyboard=None, duration=None, model=None, music=True, progress=None):
+def direct_video(prompt='', *, storyboard=None, duration=None, model=None, music=True, progress=None,
+                 backend=None, llamacpp_url=None, llamacpp_model=None):
     from .crew import decide_crew
-    chosen_model = choose_model(model)
-    plan = from_storyboard(storyboard, duration) if storyboard else make_plan(prompt, duration, chosen_model)
-    plan['script_source'] = 'storyboard' if storyboard else ('ollama' if chosen_model else 'rules')
-    return decide_crew(prompt or '',plan,model=chosen_model,music=music,progress=progress,locked=bool(storyboard))
+    backend = backend or os.environ.get('VFG_PLANNER_BACKEND') or None
+    if backend not in (None, 'auto', 'ollama', 'llamacpp', 'basic'):
+        raise ValueError('Planner backend must be auto, ollama, llamacpp or basic.')
+    if backend == 'basic':
+        backend, model = None, 'basic'
+    chosen_model = None if backend == 'llamacpp' else choose_model(model)
+    engine = 'llamacpp' if backend == 'llamacpp' else None
+    plan = from_storyboard(storyboard, duration) if storyboard else make_plan(
+        prompt, duration, chosen_model, backend=engine,
+        llamacpp_url=llamacpp_url, llamacpp_model=llamacpp_model)
+    plan['script_source'] = 'storyboard' if storyboard else (
+        'llamacpp' if engine else 'ollama' if chosen_model else 'rules')
+    return decide_crew(prompt or '',plan,model=chosen_model,music=music,progress=progress,
+                       locked=bool(storyboard),backend=engine,
+                       llamacpp_url=llamacpp_url,llamacpp_model=llamacpp_model)
 
 
 def create_video(prompt='', *, output=None, source='auto', duration=None, storyboard=None,
                  cache=None, local_dir=None, model=None, voice='auto', model_dir=None,
                  music=True, logo=None, brand=None, size=(1280,720), fps=24,
-                 workflow=None, server='http://127.0.0.1:8188', progress=None):
+                 workflow=None, server='http://127.0.0.1:8188', progress=None,
+                 backend=None, llamacpp_url=None, llamacpp_model=None):
     from .render import render
     from .stock import find_clip, StockError
 
@@ -79,7 +92,9 @@ def create_video(prompt='', *, output=None, source='auto', duration=None, storyb
     cache = Path(cache) if cache else default_cache()
     emit = progress or (lambda message: None)
     emit('Preparing the storyboard')
-    plan, crew = direct_video(prompt, storyboard=storyboard, duration=duration, model=model, music=music, progress=emit)
+    plan, crew = direct_video(prompt, storyboard=storyboard, duration=duration, model=model, music=music,
+                              progress=emit, backend=backend, llamacpp_url=llamacpp_url,
+                              llamacpp_model=llamacpp_model)
     rows = plan['scenes']
     if voice == 'auto':
         supported = {'en':'bm_george', 'es':'ef_dora'}

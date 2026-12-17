@@ -253,6 +253,20 @@ def _ollama_plan(prompt, model, total):
         raise ValueError(f'Could not plan with local Ollama model {model!r}. Check ollama serve and ollama list, or omit --ollama-model. {exc}') from exc
 
 
+def _llamacpp_plan(prompt, total, url=None, model=None):
+    from .gpu_planner import chat_json
+
+    role = (Path(__file__).parent/'roles'/'writer.md').read_text(encoding='utf-8')
+    try:
+        reply = chat_json(role+'\n'+_SYSTEM, f'{prompt}\nTarget length: {total:g} seconds.',
+                          url=url, model=model, temperature=0.35)
+        return reply['scenes']
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+        raise ValueError('Could not plan with llama.cpp. Check llama-server is running '
+                         '(vfg setup-gpu shows how), or use --planner-backend basic. '
+                         f'{exc}') from exc
+
+
 def validate_scenes(rows, total=None):
     if not isinstance(rows, list) or not 1 <= len(rows) <= 12:
         raise ValueError('A storyboard needs 1–12 scenes.')
@@ -293,12 +307,18 @@ def validate_scenes(rows, total=None):
     return clean
 
 
-def make_plan(prompt, duration=None, model=None):
+def make_plan(prompt, duration=None, model=None, backend=None,
+              llamacpp_url=None, llamacpp_model=None):
     if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 6000:
         raise ValueError('Enter a brief of 1–6000 characters.')
     total = desired_duration(prompt, duration)
-    rows = _ollama_plan(prompt, model, total) if model else _written_plan(prompt)
-    if model and isinstance(rows, list) and rows and isinstance(rows[-1], dict):
+    if backend == 'llamacpp':
+        rows = _llamacpp_plan(prompt, total, llamacpp_url, llamacpp_model)
+    elif model:
+        rows = _ollama_plan(prompt, model, total)
+    else:
+        rows = _written_plan(prompt)
+    if (model or backend == 'llamacpp') and isinstance(rows, list) and rows and isinstance(rows[-1], dict):
         closing = _CLOSING.search(prompt)
         if closing:
             literal = next((value.strip() for value in closing.groups() if value), '')

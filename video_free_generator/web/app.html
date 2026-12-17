@@ -18,28 +18,55 @@
   <form method="post" action="/logout"><button type="submit" class="ghost">Salir</button></form>
 </header>
 <main>
+  <h1>Tu vídeo en tres pasos</h1>
+  <p class="lede">Cuenta la idea, elige dónde lo vas a publicar y pulsa Generar. Recibes un MP4 con música y subtítulos.</p>
+
   <form id="create">
-    <label for="prompt">¿Qué vídeo quieres?</label>
-    <textarea id="prompt" name="prompt" required maxlength="1200" rows="5" enterkeyhint="send" aria-describedby="prompt-help"
-              placeholder="Una panadería de barrio: el horno al amanecer, el pan saliendo y una clienta sonriendo. Termina con «Te esperamos»."></textarea>
-    <p class="hint" id="prompt-help">Describe las escenas en orden. Para una frase al final, escribe: Termina con «tu frase».</p>
-    <fieldset class="formats">
-      <legend>Formato</legend>
-      <label><input type="radio" name="format" value="portrait" checked> Vertical</label>
-      <label><input type="radio" name="format" value="landscape"> Horizontal</label>
-      <label><input type="radio" name="format" value="square"> Cuadrado</label>
-    </fieldset>
-    <div class="row">
-      <label for="duration">Duración
-        <select id="duration" name="duration">
-          <option value="10">10 segundos</option>
-          <option value="15" selected>15 segundos</option>
-          <option value="20">20 segundos</option>
-          <option value="30">30 segundos</option>
-        </select>
-      </label>
-      <label class="check"><input type="checkbox" id="music" name="music" checked> Música</label>
-    </div>
+    <section class="step" aria-labelledby="step-idea">
+      <h2 id="step-idea"><span class="step-num" aria-hidden="true">1</span> ¿Qué vídeo quieres?</h2>
+      <label class="visually-hidden" for="prompt">Describe el vídeo</label>
+      <textarea id="prompt" name="prompt" required maxlength="1200" rows="5" enterkeyhint="send" aria-describedby="prompt-help"
+                placeholder="Una panadería de barrio: el horno al amanecer, el pan saliendo y una clienta sonriendo. Termina con «Te esperamos»."></textarea>
+      <p class="hint" id="prompt-help">Describe las escenas en orden. Para cerrar con una frase, escribe: Termina con «tu frase».</p>
+      <div class="examples" id="examples" hidden>
+        <span>Ideas:</span>
+        <button type="button" class="chip" data-idea="Una panadería de barrio: el horno al amanecer, el pan saliendo y una clienta sonriendo. Termina con «Te esperamos».">Panadería</button>
+        <button type="button" class="chip" data-idea="Una cafetería por la mañana: granos tostándose, la leche al vapor y un capuchino servido. Termina con «Tu café de siempre».">Cafetería</button>
+        <button type="button" class="chip" data-idea="Un gimnasio de barrio: pesas, una clase de spinning y gente sonriendo al terminar. Termina con «Empieza hoy».">Gimnasio</button>
+      </div>
+    </section>
+
+    <section class="step" aria-labelledby="step-format">
+      <h2 id="step-format"><span class="step-num" aria-hidden="true">2</span> ¿Dónde lo vas a publicar?</h2>
+      <fieldset class="formats">
+        <legend class="visually-hidden">Formato</legend>
+        <label><input type="radio" name="format" value="portrait" checked>
+          <span class="shape shape-portrait" aria-hidden="true"></span>
+          <span><strong>Vertical</strong><small>Reels, TikTok, Stories</small></span></label>
+        <label><input type="radio" name="format" value="landscape">
+          <span class="shape shape-landscape" aria-hidden="true"></span>
+          <span><strong>Horizontal</strong><small>YouTube, web</small></span></label>
+        <label><input type="radio" name="format" value="square">
+          <span class="shape shape-square" aria-hidden="true"></span>
+          <span><strong>Cuadrado</strong><small>Publicación de Instagram</small></span></label>
+      </fieldset>
+    </section>
+
+    <section class="step" aria-labelledby="step-options">
+      <h2 id="step-options"><span class="step-num" aria-hidden="true">3</span> Duración y música</h2>
+      <div class="row">
+        <label for="duration"><span class="visually-hidden">Duración</span>
+          <select id="duration" name="duration">
+            <option value="10">10 segundos</option>
+            <option value="15" selected>15 segundos</option>
+            <option value="20">20 segundos</option>
+            <option value="30">30 segundos</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="music" name="music" checked> Con música</label>
+      </div>
+    </section>
+
     <button type="submit" id="generate">Generar vídeo</button>
   </form>
 
@@ -60,9 +87,11 @@
     </details>
   </section>
 
+</main>
+<footer>
   <p class="install"><button type="button" class="ghost" id="install" hidden>Instalar en el móvil</button>
     <span id="install-status" role="status"></span></p>
-</main>
-<footer><a href="/connect">Conectar con ChatGPT</a> · <a href="https://github.com/alvrichh/Video-Free-Generator" rel="noopener noreferrer" target="_blank">GitHub</a></footer>
+  <a href="/connect">Conectar con ChatGPT</a> · <a href="https://github.com/alvrichh/Video-Free-Generator" rel="noopener noreferrer" target="_blank">GitHub</a>
+</footer>
 </body>
 </html>

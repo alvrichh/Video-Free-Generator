@@ -65,6 +65,16 @@ if (installButton) {
 
 const form = $('create');
 if (form) {
+  // Example ideas fill the prompt in one tap (shown only once the script runs).
+  const examples = $('examples');
+  examples.hidden = false;
+  examples.addEventListener('click', (event) => {
+    const chip = event.target.closest('[data-idea]');
+    if (!chip) return;
+    const prompt = $('prompt');
+    prompt.value = chip.dataset.idea;
+    prompt.focus();
+  });
   const result = $('result');
   const status = $('status');
   const elapsed = $('elapsed');

@@ -272,7 +272,7 @@ def web_routes(jobs, origin, password):
         body = {
             "id": "/", "name": "Video Free Generator", "short_name": "Vídeos", "lang": "es",
             "start_url": "/", "scope": "/", "display": "standalone",
-            "background_color": "#f6f5f0", "theme_color": "#204d39",
+            "background_color": "#ffffff", "theme_color": "#000000",
             "description": "Escribe una idea y recibe un vídeo corto con música y subtítulos.",
             "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
                       {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}],

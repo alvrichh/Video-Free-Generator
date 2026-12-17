@@ -1,27 +1,30 @@
 :root {
+  /* White and lime; the dark scheme is black and lime. Lime only fills
+     surfaces (buttons, the chosen format), because lime text or thin lime
+     lines on white would not be readable. */
   color-scheme: light dark;
-  --ink: #17201d;
-  --muted: #4b6457;
-  --paper: #f6f5f0;
+  --ink: #111111;
+  --muted: #565b56;
+  --paper: #ffffff;
   --panel: #ffffff;
-  --line: #c9cec7;
-  --control-line: #858f88;
-  --green: #204d39;
-  --on-green: #ffffff;
+  --line: #e3e6e0;
+  --control-line: #858b85;
+  --green: #d4fc86;
+  --on-green: #111111;
+  --stroke: #111111;
   --acid: #d4fc86;
   --error: #9b2c1f;
-  --focus: #518e42;
+  --focus: #111111;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --ink: #eef2ea;
-    --muted: #a9bcae;
-    --paper: #121815;
-    --panel: #1b2420;
-    --line: #34413a;
-    --control-line: #66776d;
-    --green: #d4fc86;
-    --on-green: #17201d;
+    --ink: #f4f6f0;
+    --muted: #a6aca4;
+    --paper: #000000;
+    --panel: #111211;
+    --line: #262926;
+    --control-line: #6a706a;
+    --stroke: #d4fc86;
     --error: #ffb4a6;
     --focus: #d4fc86;
   }
@@ -83,7 +86,7 @@ fieldset { border: 0; padding: 0; margin: 0; }
   font-weight: 550;
   cursor: pointer;
 }
-.formats label:has(input:checked) { border-color: var(--green); outline: 2px solid var(--green); outline-offset: -2px; }
+.formats label:has(input:checked) { border-color: var(--stroke); outline: 2px solid var(--stroke); outline-offset: -2px; background: var(--green); color: var(--on-green); }
 .row { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; }
 .row > label:first-child { flex: 1 1 12rem; }
 .check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }

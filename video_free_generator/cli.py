@@ -31,6 +31,7 @@ def main(argv=None):
     studio.add_argument('--output-root', type=Path, default=Path('videos'))
     setup = commands.add_parser('setup-voice', help='Download and verify the optional Kokoro voice models')
     commands.add_parser('setup-planner', help='Download the optional local Qwen3 4B model using Ollama')
+    commands.add_parser('setup-gpu', help='Report the GPU/RAM and the GGUF quantisation that fits for llama.cpp')
     comfy = commands.add_parser('setup-comfy', help='Check the GPU and download the Wan 2.2 5B files into ComfyUI')
     comfy.add_argument('--comfy-dir', type=Path, required=True, help='Your ComfyUI folder, the one with main.py')
     comfy.add_argument('--check', action='store_true', help='Only report the GPU and which files are in place')
@@ -41,6 +42,12 @@ def main(argv=None):
     plan.add_argument('--output', type=Path)
     plan.add_argument('--crew-output', type=Path, help='Save the separate creative decisions without rendering')
     plan.add_argument('--ollama-model', default=os.environ.get('VFG_OLLAMA_MODEL'))
+    plan.add_argument('--planner-backend', choices=['auto','ollama','llamacpp','basic'],
+                        default=os.environ.get('VFG_PLANNER_BACKEND') or 'auto',
+                        help='llamacpp runs a big quantized GGUF model on a consumer GPU (see setup-gpu)')
+    plan.add_argument('--llamacpp-url', default=os.environ.get('VFG_LLAMACPP_URL'),
+                        help='llama-server origin; may be another machine with a GPU')
+    plan.add_argument('--llamacpp-model', default=os.environ.get('VFG_LLAMACPP_MODEL'))
     create = commands.add_parser('create', help='Render a new video from a prompt or storyboard')
     inputs = create.add_mutually_exclusive_group(required=True)
     inputs.add_argument('prompt', nargs='?')
@@ -53,6 +60,12 @@ def main(argv=None):
     create.add_argument('--cache', type=Path)
     create.add_argument('--clips', type=Path, help='Your folder of licensed footage for --source local')
     create.add_argument('--ollama-model', default=os.environ.get('VFG_OLLAMA_MODEL'))
+    create.add_argument('--planner-backend', choices=['auto','ollama','llamacpp','basic'],
+                        default=os.environ.get('VFG_PLANNER_BACKEND') or 'auto',
+                        help='llamacpp runs a big quantized GGUF model on a consumer GPU (see setup-gpu)')
+    create.add_argument('--llamacpp-url', default=os.environ.get('VFG_LLAMACPP_URL'),
+                        help='llama-server origin; may be another machine with a GPU')
+    create.add_argument('--llamacpp-model', default=os.environ.get('VFG_LLAMACPP_MODEL'))
     create.add_argument('--voice', default=os.environ.get('VFG_VOICE') or 'auto', help='auto, none, or a Kokoro voice ID')
     create.add_argument('--model-dir', default=os.environ.get('VFG_KOKORO_DIR'), type=Path)
     create.add_argument('--no-music', action='store_true')
@@ -67,6 +80,9 @@ def main(argv=None):
             serve(getattr(args,'port',7860),getattr(args,'output_root',Path('videos')))
         elif args.command == 'setup-planner':
             print(install_planner())
+        elif args.command == 'setup-gpu':
+            from .gpu_planner import report
+            print('\n'.join(report()))
         elif args.command == 'setup-comfy':
             from .comfy_setup import gpus, report, setup_comfy
             for line in report(args.comfy_dir):
@@ -80,7 +96,9 @@ def main(argv=None):
             from .voice_setup import setup_voice
             print(setup_voice(args.directory))
         elif args.command == 'plan':
-            data, crew = direct_video(args.prompt,duration=args.duration,model=args.ollama_model)
+            data, crew = direct_video(args.prompt,duration=args.duration,model=args.ollama_model,
+                                      backend=args.planner_backend,llamacpp_url=args.llamacpp_url,
+                                      llamacpp_model=args.llamacpp_model)
             targets = [p for p in (args.output, args.crew_output) if p]
             if len({p.resolve() for p in targets}) != len(targets) or any(p.exists() for p in targets):
                 raise ValueError('Choose distinct new paths for the storyboard and crew report.')
@@ -103,6 +121,8 @@ def main(argv=None):
                                storyboard=args.storyboard, cache=args.cache, local_dir=args.clips, model=args.ollama_model,
                                voice=args.voice, model_dir=args.model_dir, music=not args.no_music, logo=args.logo,
                                brand=args.brand, size=SIZES[frame], workflow=args.workflow, server=args.server,
+                               backend=args.planner_backend, llamacpp_url=args.llamacpp_url,
+                               llamacpp_model=args.llamacpp_model,
                                progress=lambda msg: print(msg,file=sys.stderr,flush=True))
             print(out/'video.mp4')
     except (ValueError, RuntimeError, OSError, ImportError) as exc:
